@@ -1,3 +1,45 @@
+# خادم Laravel لنظام حجز المواعيد الطبية
+
+هذا هو جذر الخادم داخل المستودع. إصدار Laravel الذي استجاب لفحص التأسيس هو `12.76.0`. يخدم التصميم تطبيق المرضى ومنصة الموظفين وشاشة الانتظار من مشروع واحد يُنشر محليًا وسحابيًا.
+
+### تشغيل نسخة التطوير المجهزة
+
+1. افتح PowerShell في جذر المستودع. تأكد من وجود `backend/artisan` وتبعيات المشروع في `backend/vendor`.
+2. شغّل الخادم من النافذة الأولى بالأوامر التالية.
+
+```powershell
+Set-Location -LiteralPath '.\backend'
+php artisan --version
+php artisan route:list
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+3. اترك الخادم يعمل. من نافذة PowerShell ثانية افحص استجابة التطبيق.
+
+```powershell
+(Invoke-WebRequest -Uri 'http://127.0.0.1:8000/up' -UseBasicParsing).StatusCode
+```
+
+النتيجة المتوقعة `200`. إذا استخدم الخادم منفذًا مختلفًا فاستعمل العنوان المعروض في نافذته. يتحقق هذا الطلب من استجابة Laravel على جهاز التطوير. يحتاج اتصال تطبيق المريض إلى تجربة مستقلة من الجهاز.
+
+### كيف تقرأ المشروع؟
+
+| المسار | ما يخصه |
+| --- | --- |
+| `bootstrap/app.php` و`routes/web.php` | تسجيل مسار الصحة `/up` وصفحة الترحيب `/`. |
+| `routes/api.php` و`routes/internal.php` | موضعان خُصّصا للتكامل مع التطبيق والخوادم. تحقّق من التسجيل الفعلي بواسطة `route:list` قبل تجربة مسار. |
+| `app/Models/` | توجد مجلدات تحمل أسماء الوحدات الست عشرة. يعرض دليل الوحدات مسؤولياتها، ويثبت الاختبار سلوكها عند التنفيذ. |
+| `database/migrations/` | ملفات القالب للمستخدمين والتخزين المؤقت والمهام. تحفظ مراجعة بنية جداول المشروع في مجلد البيانات المرجعي. |
+| `config/database.php` | تعريفات اتصالات Laravel. استخدم دليل المرحلة لاختبار اتصال MySQL مؤقت ومحدد. |
+
+### ما الذي يخص الحجز؟
+
+تنسق المواعيد `MOD-06` طلب الحجز. تتحقق المالية `MOD-07` من الدفع وتثبّت السعة `MOD-05` التخصيص عند المالك الحالي. في `FLOW-X04` قد تكون الدفعة معتمدة ويبقى تأكيد الموعد معلقًا. تعرض الواجهة النتيجتين كما وردتا من الخادم.
+
+[دليل التنفيذ خطوة بخطوة](../docs/09-development-guide/PHASE-00-Step-by-Step.md) · [الوحدات](../docs/02-system-analysis/Modules-Guide.md) · [المسارات التصميمية](../docs/06-api/API-Endpoints.md) · [مراجع البيانات](../database/README.md) · [تطبيق المريض](../mobile/README.md)
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
