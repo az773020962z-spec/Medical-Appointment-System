@@ -1,4 +1,4 @@
-﻿# Error Codes
+# Error Codes
 
 Status: Draft
 

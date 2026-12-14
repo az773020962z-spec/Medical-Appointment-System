@@ -1,4 +1,4 @@
-﻿# Capacity Ownership
+# Capacity Ownership
 
 Status: Draft
 

@@ -1,4 +1,4 @@
-﻿# README · دليل أصول التصميم
+# README · دليل أصول التصميم
 
 Status: Draft
 

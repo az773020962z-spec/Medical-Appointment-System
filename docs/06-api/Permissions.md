@@ -1,6 +1,20 @@
-﻿# Permissions
+# Permissions
 
 Status: Draft
+
+## صلاحيات جلسة الموظفين في PHASE-01
+
+تُعرّف `backend/routes/web.php` مسارات الويب التالية تحت حارس `staff`. يتحقق الخادم من الوصول عند كل طلب محمي.
+
+| الطلب | شرط الوصول |
+| --- | --- |
+| `GET /staff/login` و`POST /staff/login` | عرض النموذج ثم التحقق من الحساب وكلمة المرور والارتباط بسجل موظف. |
+| `GET /staff/home` و`POST /staff/logout` | عرض الرئيسية وإنهاء جلسة الموظف. |
+| `GET /staff/employees` و`POST /staff/employees` | `staff.manage` و`roles.manage` وتوظيف نشط في مركز فعّال. يقيّد الخادم العرض والإنشاء بالمركز ويسجّل `staff.created` عند الإنشاء. |
+| `PATCH /staff/employees/{employee}/role` | شروط الإدارة نفسها. يعيد `404` لموظف من مركز آخر و`403` عند محاولة تعديل حساب ذي دور محمي. يسجّل `staff.role.updated` عند التغيير. |
+| `GET /staff/technical/errors` | يلزم `technical.errors.view` حتى عند فتح الرابط مباشرة. |
+
+يخصّ `GET /staff` و`POST /staff/connection` فحص التأسيس المحلي أثناء التطوير. راجع [إعداد الأدوار](../09-development-guide/Accounts-and-Permissions.md).
 
 ## Purpose
 

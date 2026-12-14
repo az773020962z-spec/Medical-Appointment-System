@@ -1,11 +1,11 @@
 <?php
 
-use Illuminate\Foundation\Application;
+use App\Foundation\RoleApplication;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
 
-$app = Application::configure(basePath: dirname(__DIR__))
+$app = RoleApplication::configure(basePath: dirname(__DIR__))
 
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
@@ -14,14 +14,20 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
 
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(\App\Http\Middleware\RequestId::class);
         //
     })
 
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->report(\App\Http\Controllers\TechnicalDiagnosticsController::capture(...));
         //
     })
 
     ->create();
+
+$app->beforeBootstrapping(LoadEnvironmentVariables::class, function (RoleApplication $app): void {
+    $app->selectRoleEnvironment();
+});
 
 $app->afterBootstrapping(
     LoadEnvironmentVariables::class,

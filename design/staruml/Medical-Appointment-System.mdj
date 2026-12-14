@@ -1,0 +1,15 @@
+{
+  "_type": "Project",
+  "_id": "MedicalAppointmentProject",
+  "name": "Medical Appointment System",
+  "ownedElements": [
+    {
+      "_type": "UMLModel",
+      "_id": "MedicalAppointmentModel",
+      "_parent": {
+        "$ref": "MedicalAppointmentProject"
+      },
+      "name": "Medical Appointment System"
+    }
+  ]
+}

@@ -19,6 +19,10 @@ Status: Draft
 | database/ | المراجع التصميمية على مستوى المشروع. ملفات migrations التنفيذية تخص backend/database/. |
 | deployment/ | أدلة local وcloud وshared ومجلد scripts. تتطلب جاهزية التشغيل دليل نشر واختبارًا. |
 
+## تحديث الهيكل في 12 ديسمبر 2026
+
+أُضيفت مجلدات وحدات Laravel الست عشرة وميزات Flutter وفق الخريطة، مع إبقاء التطبيق تحت `mobile/`. قوالب الملحق تحت Authentication وSettings وSynchronization حسب أسماء الوحدات المعتمدة. تشير مجلدات Figma الحالية إلى مواقع مراجع التصميم. يحفظ ملف StarUML مشروعًا أوليًا لتجميع النماذج.
+
 ## References
 
 [خريطة الهيكل المقترح](../الملفات%20الكامله/04-project-structure-map.docx) · [خطة التنفيذ V1.0](../الملفات%20الكامله/ملفات%20وخريطه%20هيكل%20المشروع/Medical_Appointment_Implementation_Plan.docx) · [إفادة صاحب المشروع بالتشغيل والهيكل](../README.md#setup-chat)
@@ -28,3 +32,5 @@ Status: Draft
 ## Revision History
 
 9 ديسمبر 2026 · تعبئة المسودة من المراجع المبينة أعلاه.
+
+تسرد [خريطة backend](maps/backend-map.md) فروع الخادم وموقع قالب كل شاشة بعد تنظيم واجهات الموظفين في 12 ديسمبر 2026.

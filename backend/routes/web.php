@@ -1,104 +1,27 @@
 <?php
 
+use App\Http\Controllers\FoundationController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\DB;
 
-// ==========================================
-// Server Health Check
-// ==========================================
+Route::get('/health', [FoundationController::class, 'health']);
+Route::get('/staff', [FoundationController::class, 'index'])->name('foundation');
+Route::post('/staff/connection', [FoundationController::class, 'record'])->name('foundation.record');
 
-Route::get('/health', function () {
-
-    abort_unless(
-        in_array(request()->server('REMOTE_ADDR'), [
-            '127.0.0.1',
-            '::1',
-        ], true),
-        403
-    );
-
-    $role = config('server.role');
-
-    $expectedDatabase = match ($role) {
-        'LOCAL' => 'medical_local',
-        'CLOUD' => 'medical_cloud',
-        default => null,
-    };
-
-    $database = DB::selectOne(
-        'SELECT
-            DATABASE() AS db,
-            @app_server AS server_role,
-            @@session.time_zone AS timezone,
-            VERSION() AS version'
-    );
-
-    $healthy =
-        $expectedDatabase !== null
-        && $database->db === $expectedDatabase
-        && $database->server_role === $role
-        && $database->timezone === '+00:00';
-
-    return response()->json([
-
-        'status' => $healthy ? 'ok' : 'error',
-        'application' => config('app.name'),
-        'environment' => app()->environment(),
-        'debug' => config('app.debug'),
-
-        'server' => [
-            'role' => $role,
-            'id' => config('server.id'),
-            'peer_url' => config('server.peer_url'),
-        ],
-
-        'database' => [
-            'name' => $database->db,
-            'expected_name' => $expectedDatabase,
-            'server_role' => $database->server_role,
-            'timezone' => $database->timezone,
-            'version' => $database->version,
-        ],
-
-        'timestamp' => now()->toIso8601String(),
-
-    ], $healthy ? 200 : 503);
+Route::view('/staff/login', 'auth.login')->name('staff.login');
+Route::post('/staff/login', [\App\Http\Controllers\StaffSessionController::class, 'login'])
+    ->middleware('throttle:5,1')->name('staff.authenticate');
+Route::get('/staff/home', [\App\Http\Controllers\StaffSessionController::class, 'home'])->name('staff.home');
+Route::post('/staff/logout', [\App\Http\Controllers\StaffSessionController::class, 'logout'])->name('staff.logout');
+Route::get('/staff/technical/errors', [\App\Http\Controllers\TechnicalDiagnosticsController::class, 'index'])
+    ->name('staff.technical.errors');
+Route::controller(\App\Http\Controllers\StaffManagementController::class)->prefix('staff/employees')->group(function () {
+    Route::get('/', 'index')->name('staff.employees');
+    Route::post('/', 'store')->name('staff.employees.store');
+    Route::patch('/{employee}/role', 'updateRole')->name('staff.employees.role');
 });
 
-
-// ==========================================
-// Temporary Session Isolation Test
-// ==========================================
-
-Route::get('/session-test', function () {
-
-    abort_unless(
-        config('app.debug')
-        && in_array(
-            config('server.role'),
-            ['LOCAL', 'CLOUD'],
-            true
-        )
-        && in_array(request()->server('REMOTE_ADDR'), [
-            '127.0.0.1',
-            '::1',
-        ], true),
-        404
-    );
-
-    $counter = session()->get('isolation_counter', 0);
-
-    $counter++;
-
-    session()->put('isolation_counter', $counter);
-
-    return response()->json([
-
-        'status' => 'ok',
-        'server_role' => config('server.role'),
-        'session_driver' => config('session.driver'),
-        'session_cookie' => config('session.cookie'),
-        'counter' => $counter,
-
-    ])->header('Cache-Control', 'no-store');
+Route::controller(\App\Http\Controllers\CenterCatalogController::class)->prefix('staff/center-catalog')->group(function () {
+    Route::get('/', 'index')->name('staff.catalog');
+    Route::post('/departments', 'department')->name('staff.catalog.department');
+    Route::post('/rooms', 'room')->name('staff.catalog.room');
 });

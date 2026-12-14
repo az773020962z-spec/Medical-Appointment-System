@@ -38,6 +38,7 @@ return [
     */
 
     'guards' => [
+        'staff' => ['driver' => 'session', 'provider' => 'medical_accounts'],
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
@@ -62,6 +63,7 @@ return [
     */
 
     'providers' => [
+        'medical_accounts' => ['driver' => 'eloquent', 'model' => \App\Models\MedicalAccount::class],
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),

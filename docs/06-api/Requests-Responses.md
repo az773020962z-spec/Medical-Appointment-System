@@ -1,4 +1,4 @@
-﻿# Requests Responses
+# Requests Responses
 
 Status: Draft
 

@@ -1,4 +1,4 @@
-﻿# Module Dependencies
+# Module Dependencies
 
 Status: Draft
 

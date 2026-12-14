@@ -103,7 +103,7 @@ php artisan --version
 php artisan serve
 ```
 
-من نافذة أخرى افتح مسار `/up` على العنوان المحلي الذي يعرضه الخادم. في القالب الحالي يعرّف bootstrap/app.php هذا المسار، وتعرض الصفحة الرئيسية واجهة الترحيب.
+من نافذة أخرى افتح مسار `/up` على العنوان المحلي الذي يعرضه الخادم. في القالب الحالي يعرّف bootstrap/app.php هذا المسار، ويستخدمه اختبار استجابة التطبيق.
 
 ### نافذة Flutter
 
@@ -122,3 +122,8 @@ flutter run
 **المراجع** · [إفادة صاحب المشروع بالتشغيل والهيكل](../README.md#setup-chat) · [خطة التنفيذ V1.0](../الملفات%20الكامله/ملفات%20وخريطه%20هيكل%20المشروع/Medical_Appointment_Implementation_Plan.docx)
 
 [الهيكل الفعلي والهيكل المستهدف](Project-Structure.md) · [تفسير نتائج فحص التشغيل](Troubleshooting.md) · [نتائج التحقق المتاحة](../10-testing/Test-Results.md) · [فهرس الوثائق](../README.md)
+
+
+## إعداد Laravel المجمّع في محاكاة الدورين
+
+من backend استخدم `php artisan config:cache --env=local` أو `php artisan config:cache --env=cloud`. لمسح إعداد دور واحد استخدم `php artisan config:clear` مع خيار --env نفسه. شغّل كل خادم تطوير باستخدام `php artisan serve --env=local --port=8000` أو `php artisan serve --env=cloud --port=8001`. عند تشغيل HTTP خارج Artisan عيّن APP_ENV في بيئة عملية PHP إلى local أو cloud قبل بدء التطبيق ليختار ملف الدور. تحفظ ملفات التجميع إعدادات البيئة وقد تتضمن أسرارها، ويستبعدها Git.
