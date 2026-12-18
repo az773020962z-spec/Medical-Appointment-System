@@ -1,5 +1,23 @@
 # خريطة المجلدات الخلفية
 
+## التنظيم الحالي · 16 ديسمبر 2026
+
+المتحكم يستقبل HTTP، ثم يستدعي Application الذي ينسق العملية، ثم Infrastructure في الوحدة المالكة. راجع [الشجرة وخريطة النقل](../Architecture-Review.md) و[الجرد](architecture-inventory.csv).
+
+| العمل | المسار الحالي تحت app/ |
+| --- | --- |
+| إدارة/تهيئة الموظف | Application/StaffAdministration.php |
+| حساب الموظف والأدوار | Modules/Authentication/Infrastructure/AccountStore.php |
+| صلاحية الحساب | Modules/Authentication/Infrastructure/AuthorizationService.php |
+| التحقق من كلمة مرور المريض | Modules/Authentication/Application/PatientLoginService.php |
+| الموظف والمركز | Modules/MasterData/Infrastructure/EmployeeDirectory.php |
+| الأقسام والغرف | Modules/MasterData/Application/CenterCatalog.php وInfrastructure/CatalogStore.php |
+| التدقيق | Modules/Audit/Infrastructure/AuditLogWriter.php |
+| حدث فحص التأسيس | Application/RecordConnectionCheck.php وModules/Synchronization/Infrastructure/OutboxService.php |
+| ملفات الأخطاء | Shared/Infrastructure/TechnicalErrorLog.php |
+
+route `/staff/center-catalog` يعرض `resources/views/admin/center-catalog.blade.php`. API الجلسة في api.php منفذ؛ internal.php محجوز. السجل التالي مؤرخ بالهيكل السابق.
+
 ## شجرة التطبيق بعد مراجعة 12 ديسمبر 2026
 
 | المسار داخل backend | الاستخدام |
@@ -32,4 +50,4 @@
 
 ### الأقسام والغرف
 
-من لوحة المدير افتح [الأقسام والغرف](http://127.0.0.1:8000/staff/center-catalog). أضف القسم باسمه، وأضف الغرفة باسم اختياري ويُخصّص لها رقم تلقائي. القائمتان تتبعان مركز المدير مباشرة. يعرض القالب admin/center-catalog.blade.php النموذجين، ويتحقق CenterCatalogController من الإدخال. تحدد وحدة MasterData/CenterCatalog مركز المدير وتكتب السجل وأثر التدقيق في معاملة واحدة.
+من لوحة المدير افتح [الأقسام والغرف](http://127.0.0.1:8000/staff/center-catalog). أضف القسم باسمه، وأضف الغرفة باسم اختياري ويُخصّص لها رقم تلقائي. القائمتان تتبعان مركز المدير مباشرة. يعرض القالب admin/center-catalog.blade.php النموذجين، ويتحقق CenterCatalogController من الإدخال. تحدد MasterData/Application/CenterCatalog مركز المدير وتنسق مع CatalogStore وAuditLogWriter حفظ السجل والتدقيق في معاملة واحدة.

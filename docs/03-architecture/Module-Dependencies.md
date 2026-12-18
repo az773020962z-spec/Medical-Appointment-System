@@ -1,5 +1,21 @@
 # Module Dependencies
 
+## الاعتماديات المنفذة · 16 ديسمبر 2026
+
+```mermaid
+flowchart LR
+    HTTP["HTTP / Console"] --> A["app/Application"]
+    A --> Auth["Authentication Infrastructure"]
+    A --> MD["MasterData Infrastructure"]
+    A --> Audit["Audit Infrastructure"]
+    A --> Sync["Synchronization Outbox"]
+    Cat["MasterData Application"] --> Store["MasterData Infrastructure"]
+    Cat --> Audit
+    Login["Authentication Application"] --> Auth
+```
+
+هذا الرسم للكود المنفذ. منسق root Application مقصود لمنع دورة Authentication ↔ MasterData عند إنشاء حساب وموظف معًا. القراءة المشتركة للأدوار ضمن استعلام النطاق لا تمنح MasterData حق كتابة RBAC. الفحص الآلي يتحقق من imports المباشرة فقط؛ لا يثبت سلامة تصميم الحجز غير المنفذ. باقي الجداول أدناه تصف التصميم المستهدف.
+
 Status: Draft
 
 ## Purpose

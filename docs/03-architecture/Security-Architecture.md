@@ -1,4 +1,20 @@
-﻿# Security Architecture
+# Security Architecture
+
+## ضوابط الوصول المنفذة والفروق المحفوظة · 16 ديسمبر 2026
+
+| نقطة الدخول | الهوية/الأهلية الحالية | النطاق/النتيجة |
+| --- | --- | --- |
+| POST staff/login ثم staff/home | staff guard، حساب نشط ووجود employees | لا يشترط تسجيل الدخول employment_status=ACTIVE أو مركزًا نشطًا حاليًا؛ لم تُشدّد السياسة تلقائيًا |
+| إدارة الموظفين | staff.manage وroles.manage مع ACTIVE ومركز نشط | المركز مشتق من هوية المنفذ؛ تغيير دور موظف خارج المركز 404، والأدوار المحمية 403 |
+| الأقسام والغرف | حساب نشط، center_admin، موظف ACTIVE، مركز نشط | القائمتان في مركز المدير؛ لا room.department_id |
+| أخطاء التشغيل | technical.errors.view | آخر 50 سجلًا متاحًا خلال 7 أيام لخادم الدور الحالي؛ no-store، دون message/body/password |
+| POST api/v1/auth/login | CLOUD فقط، PATIENT نشط، phone/password | 200/401/422/429، حد المحاولات الحالي محفوظ |
+| GET me وPOST logout | CLOUD وBearer شخصي عبر Sanctum، PATIENT نشط وقدرة patient | 401 عند عدم الأهلية؛ الخروج يبطل الرمز الحالي وحده |
+| health وstaff/connection | loopback، وصفحة الفحص في debug وlocal/cloud | نقطة تشخيص تطوير لا بوابة موظفين عامة |
+
+تنفذ شروط المورد على الخادم؛ إخفاء الرابط وحده لا يكفي. لا تعني خدمة AuthorizationService أن RBAC يغني عن نطاق المركز أو شروط العمل. بقي اسم MedicalAccount ثابتًا للحفاظ على الرموز القديمة. User الافتراضي وfactory لا يطابقان مخطط الطب؛ لا تستخدم DatabaseSeeder العام.
+
+PIN وMFA والاستعادة والاعتماد المحلي 24 ساعة ومزامنة الهوية لم تُستكمل. مدة Sanctum وسياسة الإبطال الموسع تحتاج بطاقة أمنية مستقلة. UUID الأدوار يتولد محليًا حاليًا؛ upsert بالاسم لا يوحد هويتها بين الخادمين. لم تُغيّر تلك السياسات في إعادة التنظيم.
 
 Status: Draft
 

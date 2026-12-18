@@ -1,4 +1,14 @@
-﻿# Project Structure
+# Project Structure
+
+## الشجرة الحالية · 16 ديسمبر 2026
+
+مرجع الوضع الحالي [قبل التنظيم وبعده](Architecture-Review.md) و[جرد جميع ملفات الفريق](maps/architecture-inventory.csv) و[خريطة النقل](maps/architecture-changes.csv). تُحفظ الفقرات المؤرخة أدناه كسجل لتطور الهيكل، ولا تعتمد عبارتها القديمة عن API الفارغ للحالة الحالية.
+
+- backend/app/Http وConsole لنقاط الدخول، وapp/Application لتنسيق أكثر من مالك.
+- Modules/Authentication وMasterData يضمان Application/Infrastructure منفذة؛ Audit/Synchronization يضمان كاتبين فعليين. بقية الوحدات محجوزة أو قوالب حسب Modules-Guide.
+- app/Models/MedicalAccount ثابت لتوافق الرموز؛ Shared/Infrastructure للملفات التقنية العامة.
+- Flutter في mobile/، وشاشة الاتصال في features/connectivity/presentation وشبكتها في core/network.
+- routes/api.php يحوي جلسة المريض السحابية. internal.php محجوز ولا توجد قناة مزامنة تشغيلية.
 
 Status: Draft
 

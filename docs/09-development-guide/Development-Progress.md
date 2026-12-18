@@ -117,3 +117,7 @@ Functional modules have not yet been implemented. The project currently contains
 أضيف أمر `staff:bootstrap-admin` لتهيئة أول مدير، و`StaffAccessSeeder` لتجهيز دوري الموظف والفني. تولّد قاعدة البيانات الرقم الوظيفي عبر `2026_12_12_000001_generate_employee_number.php`. يستخدم المركز المحلي الريال اليمني `YER` وتوقيت صنعاء `Asia/Aden`.
 
 أضيفت إلى الرئيسية روابط إدارة الموظفين وتشخيص الأخطاء حسب الصلاحية. يحصر `StaffManagementController` الإنشاء وتغيير الدور في مركز المدير، ويتحقق `TechnicalDiagnosticsController` من صلاحية العرض. يستمر العمل في PHASE-01. راجع [تفاصيل الحسابات](Accounts-and-Permissions.md) و[نتائج الاختبارات](../10-testing/Test-Results.md).
+
+## إعادة تنظيم هندسية · 16–17 ديسمبر 2026
+
+فُصل الكود المنفذ مع حفظ المسارات وعقود العمل. انتقلت استعلامات Controllers إلى خدمات الوحدة المالكة، وجمعت المعاملات في Application، وفُصلت شاشة Flutter عن الشبكة. لا يعني ذلك اكتمال الوحدات المحجوزة أو المزامنة أو PHASE-01. [التقرير والاختبارات والقيود](Architecture-Review.md).

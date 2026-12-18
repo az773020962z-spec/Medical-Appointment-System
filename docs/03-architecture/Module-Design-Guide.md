@@ -1,5 +1,24 @@
 # كيف تتعاون الوحدات داخل Laravel
 
+## النمط المطبق في 16 ديسمبر 2026
+
+فصلت المراجعة الكود المنفذ إلى Presentation وApplication وInfrastructure مع إبقاء Domain للقواعد الخالصة عند وجودها. لا تحتاج كل وحدة مجلدات فارغة للأربع. أسماء Services وPolicies المحجوزة في الملحق ليست بحد ذاتها دليلًا على تحقق الطبقات أو الصلاحيات.
+
+| المسؤولية | الموقع | المثال الفعلي |
+| --- | --- | --- |
+| HTTP/Console والمدخلات والمخرجات | app/Http، app/Console، routes، views؛ قواعد إدخال مشتركة داخل Modules/<Owner>/Presentation | StaffManagementController وStaffAccountRules |
+| حالة استخدام لوحدة | Modules/<Owner>/Application | CenterCatalog وPatientLoginService |
+| معاملة مشتركة بين ملاك بيانات | app/Application | StaffAdministration وRecordConnectionCheck |
+| قواعد مجال خالصة مستقلة عن Laravel | Modules/<Owner>/Domain عند الحاجة الفعلية | لا طبقة Domain مصطنعة في التنظيم الحالي |
+| استعلام/كتابة تملكها الوحدة | Modules/<Owner>/Infrastructure | AccountStore وEmployeeDirectory وCatalogStore وAuditLogWriter |
+| تشغيل عام | app/Foundation وapp/Shared/Infrastructure | RoleApplication وServerHealth وTechnicalErrorLog |
+
+العقد الداخلي يحدد المدخل المتحقق منه، والنطاق، والنتيجة/الاستثناء، ومالك البيانات، ومعاملة الاتصال، وقاعدة التكرار والتزامن. لا تكتب خدمة من MasterData مباشرة في audit_logs؛ تستدعي AuditLogWriter. لا تبدأ خدمة التخزين اتصالًا ثانيًا في وسط عملية ذرية. الاستدعاء المباشر داخل التطبيق، وREST عند عبور حد التطبيق فقط. الأحداث/Jobs تضاف عند تنفيذ مستهلك فعلي ومعالجة فشل وتكرار معتمدة.
+
+استثناء عملي موثق: PatientSessionController يستخدم واجهة Sanctum الأصلية لإصدار وإبطال رمز الجلسة، ويحتفظ بفحص Bearer/نوع الحساب وقدرته. لا توجد معاملة أعمال متعددة الوحدات هناك. لا نغلف كل استدعاء إطار عمل بطبقة عديمة الوظيفة. أُبقي MedicalAccount في app/Models لحماية قيم tokenable_type القائمة.
+
+[الشجرة ومسار التنفيذ وخريطة النقل والعقود الداخلية](../09-development-guide/Architecture-Review.md) · [حالة الوحدات الـ16](../09-development-guide/Modules-Guide.md) · [الملكية](Data-Ownership.md). الأمثلة التالية تصميم لعمليات مستقبلية، وليست جميعها منفذة.
+
 حالة الوثيقة · مسودة توثيقية، 9 ديسمبر 2026.
 
 تملك كل وحدة قواعدها وبياناتها. تستدعي وحدة التطبيق خدمة المالك عندما يمتد الإجراء عبر وحدات عدة.

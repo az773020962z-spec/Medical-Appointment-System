@@ -1,4 +1,16 @@
-﻿# Coding Standards
+# Coding Standards
+
+## قواعد التنفيذ الحالية · 16 ديسمبر 2026
+
+- اسم PHP وnamespace يتبع PSR-4 ومسار الملف. المتحكمات تبقى في app/Http، وخدمة الوحدة في Modules/<Owner>/<Layer>. أسماء Dart snake_case، والكلاسات UpperCamelCase.
+- حدّد return types في الخدمات الجديدة، واستخدم constructor injection. لا تضف interfaces/DTOs/repositories بلا بدائل فعلية أو عقد يحتاجها.
+- حافظ على أخطاء HTTP وJSON القائمة. استخدم ValidationException لأخطاء النموذج الموجودة، وأخطاء عامة للمستخدم عند فشل اتصال حساس، دون طباعة SQL/رموز/أسرار.
+- ضع SQL في Infrastructure، والمعاملة في Application، وقاعدة المجال الخالصة في Domain عند وجودها. لا transaction في Controller ولا كتابة لجدول وحدة أخرى.
+- validation يشكل المدخل؛ authorization يحدد الهوية والنطاق، ولا يُستبدل أحدهما بالآخر. الأرقام الداخلية يولدها الخادم/DB، وبيانات المصدر الخارجي مثل رقم التحويل لا تُخترع.
+- Pint للملفات المعدلة فقط، وdart format للملفات المعدلة. استبعد vendor/bootstrap/cache/storage/build/.dart_tool/generated.
+- سجّل اختبار السلوك قبل وبعد. أضف اختبار فشل/منع/ذرية عند تغيير تنسيق حساس، ولا تضف اختبارًا يكرر التنفيذ دون تحقق مفيد.
+- افحص python deployment/scripts/check_architecture.py من الجذر. يبقى فحص aliases وraw SQL والاستدعاءات الديناميكية واجب المراجعة البشرية.
+- حدّث contracts/docs/maps مع الكود في بطاقة واحدة. لا تُعدّ القوالب المنقولة وظائف مكتملة.
 
 Status: Draft
 

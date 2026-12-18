@@ -1,5 +1,15 @@
 # Project Documentation
 
+[بدء العمل](09-development-guide/Fresh-Clone.md) · [نقطة الاستئناف](09-development-guide/Codex-Handoff.md) · [تسليم الفريق وخطة Git](09-development-guide/Architecture-Review.md). روابط المحادثات التاريخية قد تتطلب وصول صاحبها، وللفريق [سجل القرارات](12-decisions/Decision-Log.md) و[القرارات المفتوحة](12-decisions/Pending-Decisions.md).
+
+قبل تنفيذ أي وظيفة جديدة أو تعديل وظيفة قائمة، راجع [دليل تحديد مكان الملفات](09-development-guide/File-Placement-Guide%20%281%29.md) مع دليل الوحدات. حدّد مسؤولية الملف ومالك البيانات، وتتبع المستدعين والعقود والاختبارات وافحص إمكانية إعادة الاستخدام. أنشئ Presentation وApplication وDomain وInfrastructure عند الحاجة الفعلية فقط، دون فرض تقسيمات فرعية أو طبقات فارغة. اعرض أي تعارض على صاحب المشروع قبل حسمه.
+
+## ابدأ من الحالة الحالية · 17 ديسمبر 2026
+
+[تقرير المعمارية وإعادة التنظيم](09-development-guide/Architecture-Review.md) · [جرد الملفات](09-development-guide/maps/architecture-inventory.csv) · [تغييرات المهمة](09-development-guide/maps/architecture-changes.csv) · [النمط المطبق للوحدات](03-architecture/Module-Design-Guide.md) · [تسليم الفريق](09-development-guide/Three-Person-Plan.md).
+
+المراجع الأصلية وثائق تحليل وتصميم ذات حالات اعتماد مختلفة. الأوصاف المؤرخة لملفات فارغة أو مسارات قديمة سجل تاريخي؛ حالة التنفيذ الحالية في الخرائط والتقرير.
+
 المرجع المركزي لجميع وثائق نظام حجز المواعيد الطبية.
 
 للتنفيذ الآن، ابدأ من [وثيقة التنفيذ خطوة بخطوة · PHASE-00](09-development-guide/PHASE-00-Step-by-Step.md). تشمل الوثيقة نتيجة مراجعة حجز واحد وطريقة التحقق من اتصال Laravel بقاعدة MySQL التجريبية.
@@ -112,6 +122,6 @@
 
 ### موضع ملف تصميم الوحدات
 
-يحوي الملف الأصلي `03-architecture/Module-Design.md` مصنف Excel. حُفظ كما هو. رابط تصميم الوحدات في الفهرس يفتح النسخة النصية المجاورة.
+كان Module-Design.md ملفًا بتنسيق داخلي مختلف، وهو محذوف من مساحة العمل قبل المراجعة. لم تتم استعادته. المرجع الموجود هو [Module-Design-Guide.md](03-architecture/Module-Design-Guide.md).
 
 [تحديث التوثيق · 9 ديسمبر 2026](CHANGELOG.md) · [موقف التنفيذ في 9 ديسمبر 2026](09-development-guide/Development-Progress.md)
