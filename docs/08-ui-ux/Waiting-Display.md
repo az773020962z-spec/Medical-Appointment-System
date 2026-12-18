@@ -1,4 +1,4 @@
-﻿# Waiting Display
+# Waiting Display
 
 Status: Draft
 

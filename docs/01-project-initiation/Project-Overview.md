@@ -1,4 +1,4 @@
-﻿# Project Overview
+# Project Overview
 
 Status: Draft
 

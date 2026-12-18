@@ -1,4 +1,4 @@
-﻿# Requirements Traceability
+# Requirements Traceability
 
 Status: Draft
 

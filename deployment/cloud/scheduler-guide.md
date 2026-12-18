@@ -1,4 +1,4 @@
-﻿# scheduler guide · فحص المهام المجدولة
+# scheduler guide · فحص المهام المجدولة
 
 Status: Draft
 

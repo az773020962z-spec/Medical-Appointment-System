@@ -1,4 +1,4 @@
-﻿# Offline Operation
+# Offline Operation
 
 Status: Draft
 
