@@ -1,5 +1,9 @@
 # تطبيق المريض · Flutter
 
+التنظيم الحالي بعد فصل الملفات في 16 ديسمبر: `lib/app/app.dart` يهيئ التطبيق والتنقل، `lib/core/network/cloud_health.dart` ينفذ GET /up، و`lib/features/connectivity/presentation/connection_page.dart` يعرض حالته. واجهة الاستيراد والاختبارات محفوظة. [الخريطة](../docs/09-development-guide/maps/mobile-map.md).
+
+شاشة دخول المريض وCubit والتخزين الآمن تسليم تالٍ حسب [بطاقة الفريق](../docs/09-development-guide/Three-Person-Plan.md). من mobile: `flutter analyze --no-pub` و`flutter test --no-pub`.
+
 يحتوي هذا المجلد على مشروع Flutter المسمى `medical`. يقع `pubspec.yaml` بجوار `lib/` مباشرة. نقطة الدخول هي `lib/main.dart`، وقيد Dart في الملف هو `^3.12.2`.
 
 ### التشغيل من جذر المستودع
