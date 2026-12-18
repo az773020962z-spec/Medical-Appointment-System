@@ -2,7 +2,9 @@
 
 ## Current Phase
 
-Project Initialization
+PHASE-01 قيد التنفيذ. [الوضع الحالي](Codex-Handoff.md) و[نتائج الاختبارات](../10-testing/Test-Results.md).
+
+## سجل التهيئة الأولية قبل اعتماد V1
 
 ## Completed
 

@@ -1,5 +1,7 @@
 # Security Architecture
 
+المعاينة GET /preview/staff-login منفصلة عن /staff/login. يتحقق StaffLoginPreviewController عند POST من بيئة local ويرفض غيرها بـ404. لا تستخدم بيانات حقيقية في المعاينة. راجع [المسارات](../09-development-guide/maps/api-map.md).
+
 ## ضوابط الوصول المنفذة والفروق المحفوظة · 16 ديسمبر 2026
 
 | نقطة الدخول | الهوية/الأهلية الحالية | النطاق/النتيجة |

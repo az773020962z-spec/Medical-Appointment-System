@@ -1,6 +1,6 @@
 # Project Setup Guide
 
-**Status:** Initial draft
+للتجهيز أول مرة أو بعد تحديث الفريق اتبع [Fresh-Clone](Fresh-Clone.md). الأوامر التالية للفحص بعد التجهيز.
 
 ## 1. Development Requirements
 
@@ -23,26 +23,7 @@
 
 ## 2. Backend Setup
 
-Enter the backend directory:
-
-```
-cd backend
-composer install
-```
-
-For a fresh copy without an environment file:
-
-```
-Copy-Item .env.example .env
-php artisan key:generate
-```
-
-Configure the development database before running migrations.
-
-```
-php artisan migrate
-php artisan serve
-```
+من backend شغّل الدور المحلي المجهز.
 
 Backend development URL:
 
@@ -79,13 +60,13 @@ flutter test
 
 ## 5. Database Status
 
-SQLite is currently used for initial Laravel verification.
+اختبارات Laravel المعزولة تستخدم SQLite في الذاكرة.
 
-MySQL local and cloud databases will be configured during the database initialization stage.
+يعتمد LOCAL وCLOUD على قاعدتين منفصلتين وفق SQL Baseline V1 والترحيلات المشتركة.
 
 ## 6. Integration Status
 
-Backend and mobile applications have been verified independently. API integration is pending.
+يتحقق Flutter من /up. عقد جلسة المريض منفذ في Laravel، وربط APP-02 مؤجل.
 
 ## 7. Troubleshooting
 
@@ -100,7 +81,7 @@ See [Troubleshooting.md](Troubleshooting.md).
 ```powershell
 cd backend
 php artisan --version
-php artisan serve
+php artisan serve --env=local --port=8000
 ```
 
 من نافذة أخرى افتح مسار `/up` على العنوان المحلي الذي يعرضه الخادم. في القالب الحالي يعرّف bootstrap/app.php هذا المسار، ويستخدمه اختبار استجابة التطبيق.
@@ -122,7 +103,6 @@ flutter run
 **المراجع** · [إفادة صاحب المشروع بالتشغيل والهيكل](../README.md#setup-chat) · [خطة التنفيذ V1.0](../الملفات%20الكامله/ملفات%20وخريطه%20هيكل%20المشروع/Medical_Appointment_Implementation_Plan.docx)
 
 [الهيكل الفعلي والهيكل المستهدف](Project-Structure.md) · [تفسير نتائج فحص التشغيل](Troubleshooting.md) · [نتائج التحقق المتاحة](../10-testing/Test-Results.md) · [فهرس الوثائق](../README.md)
-
 
 ## إعداد Laravel المجمّع في محاكاة الدورين
 

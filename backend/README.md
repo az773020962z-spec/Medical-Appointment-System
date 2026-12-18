@@ -30,13 +30,13 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 | المسار | ما يخصه |
 | --- | --- |
-| `bootstrap/app.php` و`routes/web.php` | تسجيل مسار الصحة `/up` وصفحة الترحيب `/`. |
-| `routes/api.php` و`routes/internal.php` | موضعان خُصّصا للتكامل مع التطبيق والخوادم. تحقّق من التسجيل الفعلي بواسطة `route:list` قبل تجربة مسار. |
-| `app/Models/` | توجد مجلدات تحمل أسماء الوحدات الست عشرة. يعرض دليل الوحدات مسؤولياتها، ويثبت الاختبار سلوكها عند التنفيذ. |
-| `database/migrations/` | ملفات القالب للمستخدمين والتخزين المؤقت والمهام. تحفظ مراجعة بنية جداول المشروع في مجلد البيانات المرجعي. |
+| bootstrap/app.php وroutes/web.php | /up للصحة و/health للتشخيص المحلي. الدخول /staff/login مستقل عن /preview/staff-login. |
+| routes/api.php وroutes/internal.php | [جلسة المريض السحابية](../docs/06-api/Patient-Login.md) مسجّلة. ملف internal غير مسجّل. راجع [المسارات](../docs/09-development-guide/maps/api-map.md). |
+| app/Models/ | يبقى MedicalAccount.php لتوافق Sanctum. الوحدة تملك كتابة بياناتها. راجع [الملكية](../docs/03-architecture/Data-Ownership.md). |
+| database/migrations/ | الترحيلات المشتركة بعد V1 للمهام وترقيم الموظف والترقيم العام وSanctum. استخدم [دليل التأسيس](../docs/09-development-guide/Fresh-Clone.md). |
 | `config/database.php` | تعريفات اتصالات Laravel. استخدم دليل المرحلة لاختبار اتصال MySQL مؤقت ومحدد. |
 
-### ما الذي يخص الحجز؟
+### مسار الحجز المخطط
 
 تنسق المواعيد `MOD-06` طلب الحجز. تتحقق المالية `MOD-07` من الدفع وتثبّت السعة `MOD-05` التخصيص عند المالك الحالي. في `FLOW-X04` قد تكون الدفعة معتمدة ويبقى تأكيد الموعد معلقًا. تعرض الواجهة النتيجتين كما وردتا من الخادم.
 

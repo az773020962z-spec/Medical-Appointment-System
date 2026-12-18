@@ -13,7 +13,7 @@ flowchart TD
 
 الشاشة لا تحتوي HttpClient. يحتفظ app.dart بتصدير الأسماء السابقة لتوافق main.dart والاختبارات. الاختبار يغطي الانتظار والفشل وإعادة المحاولة والنجاح. test/cloud_health_probe.dart أداة تجربة منفصلة على الهاتف بعقد منفذ مختلف، وليست شاشة إنتاج؛ لم تُدمج عشوائيًا.
 
-authentication وnotifications هما الاسمان للعمل الجديد. auth/notification مجلدات محجوزة بلا تنفيذ يبرر دمجًا. booking لرحلة الإنشاء وappointments للعرض/الإدارة حسب بطاقة الوظيفة. core/widgets لمكوّن عام بلا معنى أعمال، ومكوّن الشاشة داخل ميزتها. لا تضف shared لمجرد إعادة تسمية core.
+اعتمد authentication وnotifications عند البدء. booking لإنشاء الحجز وappointments لإدارة القائم. خريطة الميزات في [دليل Flutter](../../../mobile/README.md). لا توجد حاليًا مجلدات لهذه الميزات. أضف presentation وdomain وdata حسب الحاجة.
 
 Cubit/BLoC هو التنظيم المستهدف لميزات العمل؛ pubspec الحالي لا يضم الحزمة، وفحص الاتصال يستعمل FutureBuilder. APP-02 لم ينفذ في Flutter بعد. [بطاقة زميل Flutter](../Three-Person-Plan.md) و[عقد الدخول](../../06-api/Patient-Login.md).
 

@@ -1,8 +1,8 @@
 # نظام حجز المواعيد الطبية
 
-## مرجع التنظيم الحالي · 17 ديسمبر 2026
+## دليل النسخة بعد MODULE-CLEANUP
 
-[تقرير مراجعة المعمارية](docs/09-development-guide/Architecture-Review.md) يوضح المنفذ والقوالب والقرارات المفتوحة وشجرة قبل/بعد ونتائج الاختبارات. [جرد الملفات](docs/09-development-guide/maps/architecture-inventory.csv) و[خريطة تغييرات المهمة](docs/09-development-guide/maps/architecture-changes.csv) للتتبع. راجع AGENTS.md قبل تعديل الكود.
+ابدأ من [فهرس الفريق](docs/README.md) ثم [الشجرة الحالية](docs/09-development-guide/Project-Structure.md) و[حالة التنفيذ](docs/09-development-guide/Codex-Handoff.md). راجع AGENTS.md قبل تعديل الكود. لا تنشر سجلًا يضم تصديرات أصلية دون تسوية الخصوصية.
 
 Laravel في backend وFlutter في mobile. كانت التبعيات الحالية مثبتة قبل مراجعة التنظيم ولم تُحدّث خلالها. مخطط التشغيل هو SQL التأسيسي مع migrations اللاحقة؛ لا تُنشئ قاعدة الطب بتشغيل migrations القالب وحدها.
 
@@ -10,7 +10,7 @@ Laravel في backend وFlutter في mobile. كانت التبعيات الحال
 
 مشروع جامعي لمركز طبي واحد. يحجز المريض موعده قبل زيارة المركز، ويتعامل الاستقبال مع الحجز الحضوري والإلكتروني ضمن السعة نفسها. يغطي التصميم مراجعة الدفع والحضور والدور والزيارة. تقتصر الزيارة على متابعة تقديم الخدمة، وتبقى الاستشارات عن بُعد والسجل السريري خارج النطاق المعتمد.
 
-**الحالة الحالية — اكتملت PHASE-00، وPHASE-01 قيد التنفيذ.** يحتوي المستودع على تطبيق Laravel وشاشة بداية Flutter عربية وصفحة حالة الاتصال. يبدأ دخول الموظفين من `/staff/login` وتعرض `/staff/home` روابط إدارة الموظفين وأخطاء التشغيل حسب الصلاحيات. خُصص `/staff` لفحص الاتصال أثناء التطوير. راجع [دليل التشغيل وروابط الشاشات](<دليل تشغيل الواجهات والسيرفرات.md>) و[دليل الحسابات والصلاحيات](docs/09-development-guide/Accounts-and-Permissions.md). يتيح Laravel فحص التشغيل على `/up`، وفحص إعداد الدور وقاعدة البيانات من الجهاز نفسه على `/health`. يتابع [دليل المرحلة](docs/09-development-guide/PHASE-00-Step-by-Step.md) نتائج التأسيس، ويحدّد [ملف الاستئناف](docs/09-development-guide/Codex-Handoff.md) الخطوة التالية. مسارات جلسة المريض login/me/logout تحت /api/v1 منفذة على السحابة. بقية واجهات الأعمال وتكامل FCM ضمن التصميم المستهدف. تجد أسماء الوحدات الست عشرة، وفهرس الوثائق، والفروق بين التصميم والملفات الفعلية في [دليل العمل داخل المستودع](AGENTS.md).
+**الحالة الحالية — اكتملت PHASE-00، وPHASE-01 قيد التنفيذ.** يحتوي المستودع على تطبيق Laravel وشاشة بداية Flutter عربية وصفحة حالة الاتصال. يبدأ دخول الموظفين من `/staff/login` وتعرض `/staff/home` روابط إدارة الموظفين وأخطاء التشغيل حسب الصلاحيات. خُصص `/staff` لفحص الاتصال أثناء التطوير. راجع [دليل التشغيل وروابط الشاشات](<دليل تشغيل الواجهات والسيرفرات.md>) و[دليل الحسابات والصلاحيات](docs/09-development-guide/Accounts-and-Permissions.md). يتيح Laravel فحص التشغيل على `/up`، وفحص إعداد الدور وقاعدة البيانات من الجهاز نفسه على `/health`. يتابع [دليل المرحلة](docs/09-development-guide/PHASE-00-Step-by-Step.md) نتائج التأسيس، ويحدّد [ملف الاستئناف](docs/09-development-guide/Codex-Handoff.md) الخطوة التالية. مسارات جلسة المريض login وme وlogout تحت /api/v1/auth منفذة على السحابة. بقية واجهات الأعمال وتكامل FCM ضمن التصميم المستهدف. تجد أسماء الوحدات الست عشرة، وفهرس الوثائق، والفروق بين التصميم والملفات الفعلية في [دليل العمل داخل المستودع](AGENTS.md).
 
 [دليل الحسابات والصلاحيات في XAMPP والتطبيق](docs/09-development-guide/Accounts-and-Permissions.md)
 
@@ -19,7 +19,7 @@ Laravel في backend وFlutter في mobile. كانت التبعيات الحال
 | المسار الفعلي من جذر المستودع | المحتوى |
 | --- | --- |
 | `backend/` | تطبيق Laravel. نقطة الأوامر `artisan`، والمسارات الحالية في `routes/web.php` و`routes/console.php`، وتسجيلها في `bootstrap/app.php`. |
-| `backend/database/migrations/` | مصدر ملفات migrations المشترك للمحلي والسحابي. الملفات الموجودة حاليًا تخص قالب Laravel. |
+| backend/database/migrations/ | أربعة ترحيلات مشتركة بعد SQL Baseline V1. ملفات Users وCache معزولة في backend/database/reference/laravel-defaults/. |
 | `mobile/` | جذر تطبيق Flutter للمرضى. هنا `pubspec.yaml` و`pubspec.lock`، ونقطة الدخول `lib/main.dart`، والاختبارات في `test/`. |
 | `docs/` | [فهرس الوثائق](docs/README.md) يربط الأقسام الاثني عشر. المراجع الأصلية تحت `الملفات الكامله/` ومجلدها الفرعي، وملاحظات Git في `خطووات الاولى.txt`. |
 | `database/`، `design/`، `deployment/` | تضم أدلة مراجع البيانات والتصميم والنشر ومجلداتها الفرعية. نسخة تصميم قاعدة البيانات الحالية موجودة تحت `docs/`. |
@@ -68,7 +68,7 @@ flutter run --no-pub
 
 | من أين؟ | الأمر | ما يفحصه |
 | --- | --- | --- |
-| `backend/` | `php artisan route:list` | المسارات المسجّلة فعلًا في القالب. |
+| backend/ | php artisan route:list | قارن طرق HTTP والعناوين مع [خريطة المسارات المسجّلة](docs/09-development-guide/maps/api-map.md). |
 | `backend/` | `php artisan test` | اختبارات Laravel الموجودة في `tests/Unit` و`tests/Feature`. يحدد `phpunit.xml` قاعدة SQLite في الذاكرة للاختبارات الافتراضية. |
 | `mobile/` | `flutter analyze --no-pub` ثم `flutter test --no-pub` | التحليل الساكن واختبار واجهة الاتصال في `test/widget_test.dart`. |
 | جذر المستودع | `git check-ignore -v -- backend/.env backend/database/database.sqlite` | القاعدة التي تستبعد كل مسار، دون قراءة محتواه. |

@@ -1,5 +1,7 @@
 # تشغيل نسخة جديدة من GitHub على Windows
 
+تعليمات التنزيل تخص نسخة منشورة معتمدة. لا تفترض وجود تغييرات الفرع المحلي في main. تأكد من المرجع المتفق عليه مع الفريق قبل تجهيز البيئة.
+
 ثبّت Python 3 وGit وPHP 8.2 مع امتدادات Laravel وPDO MySQL وComposer وFlutter وAndroid SDK وXAMPP/MariaDB. المرجع التجريبي للمخطط MariaDB 10.4.32. من PowerShell اختر مجلدًا للعمل ثم نفّذ:
 
 ```powershell

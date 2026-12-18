@@ -1,5 +1,7 @@
 # Project Overview
 
+تصف إفادة SQLite أدناه بداية المشروع. الوضع الحالي موثق في [نقطة الاستئناف](../09-development-guide/Codex-Handoff.md) و[دليل التأسيس](../09-development-guide/Fresh-Clone.md).
+
 Status: Draft
 
 ## Purpose

@@ -8,7 +8,7 @@
 
 الملفان `Local/medical_local_schema_v1.sql` و`Cloud/medical_cloud_schema_v1.sql` يمثلان baseline من 55 جدول أعمال. التشغيل يحوي 61 جدولًا بعد الإضافات التقنية والترحيلات. جميع أسماء أعمدة وجداول وعلاقات baseline المفحوصة موجودة؛ default UUID والترقيم والرموز تستند إلى تغييرات لاحقة. لا يعني ذلك التطابق الحرفي أو اكتمال فحص triggers/views. [نتيجة المراجعة](../../docs/09-development-guide/Architecture-Review.md).
 
-مصدر التأسيس الحالي baseline SQL + الترحيلات المشتركة المعتمدة. يلزم قرار مستقل لتوحيد بناء قاعدة جديدة من مصدر تنفيذي واحد ومعالجة migrations القالب وusers. لا تعدّل ملفي SQL بشكل منفصل أو تنفّذ إعادة إنشاء على التشغيل.
+المصدر المثبّت هو database/medical_appointment_system_v1_corrected.sql مع baseline-v1.json والترحيلات الأربعة اللاحقة. نسختا Local وCloud مشتقتان ولا تعدلان منفردتين. سجلات التأسيس السابقة أدناه للتاريخ، ولا تعاد خطواتها على التشغيل.
 
 Status: Draft
 

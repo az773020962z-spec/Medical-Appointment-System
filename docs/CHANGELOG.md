@@ -4,6 +4,12 @@ All significant project changes will be documented here.
 
 ## [Unreleased]
 
+### تسليم release/baseline-v1 · PR 1
+
+- بقيت الالتزامات السبعة حتى df91287. أزال ab78f1a913 القوالب والحجوزات المعتمدة، ثم أضيفت المراجع ونسخ العرض المنقّحة. رأس طلب السحب يحدد معرّف التوثيق النهائي.
+- راجع [تقرير القبول](09-development-guide/Architecture-Review.md) و[نقطة الاستئناف](09-development-guide/Codex-Handoff.md). لا تعديل للكود العامل أو الترحيلات. بقيت بيانات وصفية تاريخية في وثائق أصلية منشورة.
+- فُحصت 56 صفحة بصريًا وتقنيًا. تقتصر كل صفحة على صورة عرض منقحة، بلا روابط أو مرفقات أو نص مخفي. لا تستخدم هذه النسخ لاستنباط مبالغ أو سياسات.
+
 ### Added
 
 - Initial Monorepo project structure.

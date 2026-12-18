@@ -1,5 +1,8 @@
 # دليل تحديد مكان الملفات ومراجعة الهيكل البرمجي
 
+### MODULE-CLEANUP
+تبقى جذور الوحدات الست عشرة في Git بعلامة .gitkeep واحدة لكل وحدة فارغة فقط. أزل العلامة مع أول ملف. تُنشأ Presentation وApplication وDomain وInfrastructure عند الحاجة. لا تُعد قوالب الحجز. تبقى Blade في backend/resources/views والأصول المباشرة في backend/public والمعاينة مستقلة عن الدخول. احتفظ بـ Vite. في mobile/lib استخدم app وcore وfeatures دون مجلدات استباقية. راجع دليل mobile/README.md وفهرس docs/08-ui-ux/Screen-Navigator.html قبل برمجة الشاشة. التصميم دليل بصري ولا يحسم قواعد الأعمال.
+
 **المشروع:** Medical Appointment System — نظام حجز المواعيد الطبية  
 **الغرض:** مرجع عملي لصاحب المشروع والفريق وCodex عند إضافة وظيفة أو تعديلها أو مراجعة ملف موجود.  
 **الحالة:** دليل مقترح لتطبيق التنظيم الطبقي الذي اختاره صاحب المشروع، متوافق مبدئيًا مع تقرير إعادة التنظيم بتاريخ 17 ديسمبر 2026. يراجع مقابل `AGENTS.md` ودليل الوحدات قبل دمجه رسميًا.  
@@ -279,7 +282,7 @@ StaffManagementController       BootstrapCenterAdmin (CLI)
 | غير مستخدم محتمل | تحقيق إضافي، ثم اقتراح حذف موثق، ثم اختبار وموافقة |
 | غير محسوم | لا تعدله حتى تتضح المسؤولية أو الاعتمادية |
 
-**مثال خاص بالمشروع:** `auth` و`authentication` وكذلك `notification` و`notifications` ظهرت كمجلدات محجوزة، وليست وظائف مكررة منفذة بحسب تقرير Codex. استخدم `authentication` و`notifications` للتنفيذ الجديد وفق التقرير، ولا تحذف الأخرى تلقائيًا. أما `booking` و`appointments` فقد تمثلان مسؤوليتين مختلفتين. كذلك لا تحذف `User` أو تغير Namespace لـ`MedicalAccount` دون مراجعة Guards وSanctum وقيم `tokenable_type` المخزنة.
+أزيلت الحجوزات القديمة في Flutter. اعتمد authentication وnotifications مستقبلًا. أضف presentation وdomain وdata حسب الحاجة دون افتراض مجلدات فرعية. افصل booking عن appointments وفق [دليل التطبيق](../../mobile/README.md).
 
 ## 8. أوامر عملية للبحث والمراجعة على Windows
 

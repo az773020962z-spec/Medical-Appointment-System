@@ -1,5 +1,53 @@
 # مراجعة المعمارية وإعادة التنظيم · 16–17 ديسمبر 2026
 
+## تسليم الخصوصية بعد df91287
+
+التنظيف في ab78f1a913، يتبعه توثيق التسليم ونسخ العرض فقط. راجع [سجل التسليم](../CHANGELOG.md) و[بصمات العرض](../../design/README.md). بصمات النقل التاريخية لا تصف النسخ المنقحة. أُعيد بناء السلسلة من الأب المنشور دون إدخال الالتزامين المحليين السابقين. تمت استعادة نسخة احتياطية مستقلة وفحص Git لها.
+في مراجع Word المنشورة سابقًا حقول مؤلف وآخر محرر قد تكشف هوية، وفي التاريخ السابق مثال بريد شخصي. لم تُعدّل المراجع الأصلية أو الصلاحيات أو التاريخ المنشور. لا تعِد توزيعها خارج نطاق الفريق دون مراجعة إذن المشاركة.
+
+## MODULE-CLEANUP · على release/baseline-v1 بعد df91287
+أزيلت 33 فئة غير منفذة و15 علامة من app و8 من views و27 من mobile/lib. أضيفت أربع علامات للجذور. الوحدات المنفذة Audit وAuthentication وMasterData وSynchronization، وتبقى 12 بعلامة واحدة. الملفات/المجلدات الفرعية في app من 84/75 إلى 40/36 وفي views من 16/12 إلى 8/4 وفي mobile/lib من 31/39 إلى 4/6. بقي design عند 14/10. تطابقت بصمات ملفات التصميم الثلاثة بعد النقل.
+تطابقت بيانات 23 مسارًا وأسماء 126 أمرًا في نسختي Git ضمن testing. نجح PHPUnit على SQLite بالذاكرة 14 اختبارًا و141 تحققًا، والفحص المعماري، وFlutter analyze وFlutter test باختبار واحد بعد تثبيت محلي بالقفل. لم تُختبر أجهزة فعلية ولا قواعد التشغيل.
+نقطة الاستئناف PHASE-01 بلا انتقال. راجع [بطاقات التصميم](../08-ui-ux/Screen-Navigator.html#review16) قبل برمجة الوظائف، بدءًا باستعادة الحساب وصحة النظام. لا تبدأ APP-02 دون إذن. الجرد السابق للتنظيف أدناه تاريخي.
+
+### متطلبات مؤجلة محفوظة من القوالب المحذوفة
+
+الأسماء السابقة للتتبع فقط. راجع القواعد قبل التنفيذ.
+
+- Console/Commands/ExpirePendingBookings.php — معالجة الحجوزات المؤقتة التي انتهت مهلتها.
+- Modules/Authentication/Middleware/CheckPermission.php — فحص الإذن عند استقبال الطلب.
+- Modules/Authentication/Policies/AppointmentPolicy.php — الوصول إلى سجل الحجز.
+- Modules/Authentication/Policies/PaymentPolicy.php — الوصول إلى سجل الدفعة.
+- Modules/Authentication/Policies/QueuePolicy.php — صلاحية إجراء التغيير في الطابور.
+- Modules/Authentication/Policies/VisitPolicy.php — صلاحيات إجراء العمليات على زيارة.
+- Modules/Capacity/Services/CapacityService.php — التحقق من السعة وملكيتها عند التخصيص.
+- Modules/Finance/Jobs/EscalatePendingReceiptsJob.php — تصعيد الإيصالات التي تنتظر المراجعة.
+- Modules/Finance/Services/CashSessionService.php — متابعة جلسات الصندوق.
+- Modules/Finance/Services/FinancialLedgerService.php — تسجيل الحركات في السجل المالي.
+- Modules/Finance/Services/ObligationService.php — إدارة الالتزام المالي للحجز.
+- Modules/Finance/Services/PatientCreditService.php — إدارة أرصدة المرضى.
+- Modules/Finance/Services/PaymentService.php — معالجة المدفوعات.
+- Modules/Finance/Services/ReceiptVerificationService.php — مراجعة إيصال الدفع والتحقق منه.
+- Modules/Finance/Services/ReconciliationService.php — مصالحة الحركات المالية.
+- Modules/Finance/Services/RefundService.php — معالجة الاسترداد.
+- Modules/Settings/Services/PolicyResolver.php — تحديد السياسة المطبقة في السياق.
+- Modules/Settings/Services/PolicyService.php — إتاحة سياسات التشغيل للوحدات.
+- Modules/Settings/Services/PolicyValidationService.php — التحقق من صحة إعدادات السياسة.
+- Modules/Settings/Services/PolicyVersionService.php — التعامل مع إصدارات السياسة.
+- Modules/Synchronization/Controllers/SyncController.php — استقبال طلبات المزامنة وإرجاع نتيجتها.
+- Modules/Synchronization/Jobs/PullSyncEventsJob.php — تشغيل مهمة جلب الأحداث.
+- Modules/Synchronization/Jobs/PushSyncEventsJob.php — تشغيل مهمة إرسال الأحداث.
+- Modules/Synchronization/Jobs/RetryFailedEventsJob.php — إعادة محاولة إرسال الأحداث المتعثرة.
+- Modules/Synchronization/Services/ConflictResolver.php — معالجة تعارضات المزامنة.
+- Modules/Synchronization/Services/EventApplyService.php — تطبيق التغييرات المستلمة.
+- Modules/Synchronization/Services/OwnershipService.php — متابعة المالك الحالي للسعة.
+- Modules/Synchronization/Services/OwnershipTransferService.php — تنسيق تسليم ملكية السعة.
+- Modules/Synchronization/Services/OwnershipValidator.php — التحقق من الملكية قبل التعديل.
+- Modules/Synchronization/Services/ReconciliationService.php — مصالحة البيانات بين الخادمين.
+- Modules/Synchronization/Services/SyncPullService.php — سحب الأحداث الواردة.
+- Modules/Synchronization/Services/SyncPushService.php — دفع الأحداث إلى الخادم الآخر.
+- Modules/Synchronization/Services/TransferRecoveryService.php — متابعة تسليم تعثر قبل اكتماله.
+
 ## BASELINE-RELEASE · قرار التسليم قبل اعتماد Git
 
 **النسخة اجتازت اختبارات الشجرة الحالية. النشر معلّق لمراجعة الخطة واستبعاد الملف التنفيذي والتعامل مع أثر الجلسة التاريخي.** انتهى تأسيس المعمارية وقاعدة V1 وDB-08 على جهاز المشروع. PHASE-01 مفتوحة. لا بدء لميزة جديدة.

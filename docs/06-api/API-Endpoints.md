@@ -1,5 +1,7 @@
 # API Endpoints
 
+**دليل تصميم.** المنفذ ضمن /api/v1/auth هو POST login وGET me وPOST logout على السحابة. راجع [العقد](Patient-Login.md) و[الجرد الفعلي](../09-development-guide/maps/api-map.md). لا تستدعِ بقية العناوين اعتمادًا على هذا الجدول وحده.
+
 Status: Draft
 
 ## Purpose
