@@ -1,25 +1,28 @@
 <?php
 
 use App\Foundation\RoleApplication;
+use App\Http\Middleware\RequestId;
+use App\Shared\Infrastructure\TechnicalErrorLog;
+use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
 
 $app = RoleApplication::configure(basePath: dirname(__DIR__))
 
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
 
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend(\App\Http\Middleware\RequestId::class);
+        $middleware->prepend(RequestId::class);
         //
     })
 
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->report(\App\Http\Controllers\TechnicalDiagnosticsController::capture(...));
+        $exceptions->report(TechnicalErrorLog::capture(...));
         //
     })
 
@@ -39,7 +42,7 @@ $app->afterBootstrapping(
 
             $app->useStoragePath(
                 $app->basePath(
-                    'storage/' . strtolower($role)
+                    'storage/'.strtolower($role)
                 )
             );
 
@@ -47,4 +50,4 @@ $app->afterBootstrapping(
     }
 );
 
-return $app;    
+return $app;

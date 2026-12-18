@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Application\RecordConnectionCheck;
 use App\Foundation\ServerHealth;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class FoundationController extends Controller
 {
@@ -36,7 +35,7 @@ class FoundationController extends Controller
         return view('technical.foundation');
     }
 
-    public function record(Request $request, ServerHealth $health)
+    public function record(Request $request, ServerHealth $health, RecordConnectionCheck $check)
     {
         $this->requireDevelopment($request);
         $requestId = $request->attributes->get('request_id');
@@ -46,21 +45,7 @@ class FoundationController extends Controller
                 return back()->withErrors(['connection' => 'تحقق من قاعدة البيانات ودور الخادم ثم أعد المحاولة.']);
             }
 
-            $role = $state['server']['role'];
-            $payload = json_encode(['request_id' => $requestId, 'status' => 'ok'], JSON_THROW_ON_ERROR);
-            DB::transaction(function () use ($role, $requestId, $payload) {
-                DB::table('audit_logs')->insert([
-                    'id' => (string) Str::uuid(), 'action' => 'foundation.connection.checked',
-                    'entity_type' => 'foundation_check', 'entity_id' => $requestId,
-                    'source_server' => $role, 'new_values' => $payload,
-                ]);
-                DB::table('sync_events')->insert([
-                    'id' => (string) Str::uuid(), 'source_server' => $role,
-                    'entity_type' => 'foundation_check', 'entity_id' => $requestId,
-                    'entity_version' => 1, 'event_type' => 'foundation.connection.checked',
-                    'payload' => $payload, 'sync_status' => 'PENDING',
-                ]);
-            });
+            $check->record($state['server']['role'], $requestId);
         } catch (QueryException $exception) {
             return redirect()->route('foundation')->withErrors(['connection' => 'تعذّر تسجيل الفحص. راجع اتصال قاعدة البيانات وصلاحيات الكتابة.']);
         }
