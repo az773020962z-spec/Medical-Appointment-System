@@ -6,7 +6,7 @@
 في تسليم PHASE-01 ابدأ من [نقطة الاستئناف](docs/09-development-guide/Codex-Handoff.md). استخدم نسخ التصميم المنقحة. افحص كامل تاريخ الالتزامات الصادرة قبل النشر. وجود أصل حساس في التزام سابق يمنع النشر حتى حسم الإذن أو اعتماد مسار تسليم آمن.
 
 ### MODULE-CLEANUP
-تبقى جذور الوحدات الست عشرة في Git بعلامة .gitkeep واحدة لكل وحدة فارغة فقط. أزل العلامة مع أول ملف. تُنشأ Presentation وApplication وDomain وInfrastructure عند الحاجة. لا تُعد قوالب الحجز. تبقى Blade في backend/resources/views والأصول المباشرة في backend/public والمعاينة مستقلة عن الدخول. احتفظ بـ Vite. في mobile/lib استخدم app وcore وfeatures دون مجلدات استباقية. راجع دليل mobile/README.md وفهرس docs/08-ui-ux/Screen-Navigator.html قبل برمجة الشاشة. التصميم دليل بصري ولا يحسم قواعد الأعمال.
+تبقى جذور الوحدات الست عشرة في Git بعلامة .gitkeep واحدة لكل وحدة فارغة فقط. أزل العلامة مع أول ملف. تُنشأ Presentation وApplication وDomain وInfrastructure عند الحاجة. لا تُعد قوالب الحجز. تبقى Blade في backend/resources/views والأصول المباشرة في backend/public ودخول الموظفين عبر GET وPOST على /staff/login فقط. احتفظ بـ Vite. في mobile/lib استخدم app وcore وfeatures دون مجلدات استباقية. راجع دليل mobile/README.md وفهرس docs/08-ui-ux/Screen-Navigator.html قبل برمجة الشاشة. التصميم دليل بصري ولا يحسم قواعد الأعمال.
 
 تأسيس V1 وفق [دليل المطور](docs/09-development-guide/Fresh-Clone.md). المصدر database/medical_appointment_system_v1_corrected.sql ثابت، والنسختان مشتقتان. استخدم deployment/scripts/database-v1.php للفحص افتراضيًا. setup خاص بتطوير فارغ بعد التحقق. لا تعدّل الترحيلات الأربعة أو تُعد القالب المعزول أو تعتمد سجلًا ناقصًا. أُغلقت DB-08 لقاعدتي جهاز المشروع فقط. لا تتراجع عبر الدفعة 0 ولا تعتمد سجلات أجهزة أخرى تلقائيًا. لكل تغيير لاحق ترحيل مشترك واختبار بناء وترقية وتحديث إصدار التحقق.
 

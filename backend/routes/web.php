@@ -1,21 +1,10 @@
 <?php
-use App\Http\Controllers\StaffLoginPreviewController;
 use App\Http\Controllers\FoundationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', [FoundationController::class, 'health']);
 Route::get('/staff', [FoundationController::class, 'index'])->name('foundation');
 Route::post('/staff/connection', [FoundationController::class, 'record'])->name('foundation.record');
-
-Route::view(
-    '/preview/staff-login',
-    'auth.staff-login-preview'
-)->name('preview.staff.login');
-Route::post(
-    '/preview/staff-login',
-    [StaffLoginPreviewController::class, 'login']
-)->name('preview.staff.login.receive');
-
 
 Route::view('/staff/login', 'auth.login')->name('staff.login');
 Route::post('/staff/login', [\App\Http\Controllers\StaffSessionController::class, 'login'])

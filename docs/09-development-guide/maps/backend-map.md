@@ -39,7 +39,6 @@ route `/staff/center-catalog` يعرض `resources/views/admin/center-catalog.bla
 | مسار المتصفح | القالب داخل resources/views |
 | --- | --- |
 | /staff/login | auth/login.blade.php |
-| /preview/staff-login | auth/staff-login-preview.blade.php |
 | /staff/center-catalog | admin/center-catalog.blade.php |
 | /staff/home | dashboard/home.blade.php |
 | /staff/employees | admin/employees.blade.php |
