@@ -4,7 +4,9 @@ All significant project changes will be documented here.
 
 ## [Unreleased]
 
-### تسليم release/baseline-v1 · PR 1
+## baseline-v1.0.0 · PR 1
+
+دُمج الفرع مع حفظ الالتزامات التسعة. مرجع التثبيت 89e3b00eb29586f4ac2421854e2947fcbcee8a64 مطابق لشجرة 3dea0ab.
 
 - بقيت الالتزامات السبعة حتى df91287. أزال ab78f1a913 القوالب والحجوزات المعتمدة، ثم أضيفت المراجع ونسخ العرض المنقّحة. رأس طلب السحب يحدد معرّف التوثيق النهائي.
 - راجع [تقرير القبول](09-development-guide/Architecture-Review.md) و[نقطة الاستئناف](09-development-guide/Codex-Handoff.md). لا تعديل للكود العامل أو الترحيلات. بقيت بيانات وصفية تاريخية في وثائق أصلية منشورة.
