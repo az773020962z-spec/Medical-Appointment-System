@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "53b5d56b3b7e3cbac1713e68c8850f6c",
+    "content-hash": "113a073c95c70fda1ec2f86a0d6fceb0",
     "packages": [
         {
             "name": "brick/math",
@@ -1076,16 +1076,16 @@
         },
         {
             "name": "laravel/framework",
-            "version": "v12.76.0",
+            "version": "v12.77.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/framework.git",
-                "reference": "4748faaab8c2be9ae1b01bfa79937aa497fd8b33"
+                "reference": "13b943329224ce9908dc72fadf34c1d4f90c07b9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/framework/zipball/4748faaab8c2be9ae1b01bfa79937aa497fd8b33",
-                "reference": "4748faaab8c2be9ae1b01bfa79937aa497fd8b33",
+                "url": "https://api.github.com/repos/laravel/framework/zipball/13b943329224ce9908dc72fadf34c1d4f90c07b9",
+                "reference": "13b943329224ce9908dc72fadf34c1d4f90c07b9",
                 "shasum": ""
             },
             "require": {
@@ -1294,8 +1294,8 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2026-12-08T15:36:07+00:00",
-            "published-time": "2026-12-08T15:38:00+00:00"
+            "time": "2026-12-10T17:29:40+00:00",
+            "published-time": "2026-12-10T17:29:50+00:00"
         },
         {
             "name": "laravel/prompts",
@@ -1355,6 +1355,71 @@
             },
             "time": "2026-12-07T15:51:45+00:00",
             "published-time": "2026-12-08T16:31:50+00:00"
+        },
+        {
+            "name": "laravel/sanctum",
+            "version": "v4.5.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/laravel/sanctum.git",
+                "reference": "a8f7ef1bd5f8b78159effa1ffae851b0dc72cd8b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/laravel/sanctum/zipball/a8f7ef1bd5f8b78159effa1ffae851b0dc72cd8b",
+                "reference": "a8f7ef1bd5f8b78159effa1ffae851b0dc72cd8b",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "php": "^8.2",
+                "symfony/console": "^7.0|^8.0"
+            },
+            "require-dev": {
+                "jasonmccreary/double": "^1.0",
+                "mockery/mockery": "^1.6",
+                "orchestra/testbench": "^10.8|^11.0",
+                "phpstan/phpstan": "^1.10"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Laravel\\Sanctum\\SanctumServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Laravel\\Sanctum\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Taylor Otwell",
+                    "email": "taylor@laravel.com"
+                }
+            ],
+            "description": "Laravel Sanctum provides a featherweight authentication system for SPAs and simple APIs.",
+            "keywords": [
+                "auth",
+                "laravel",
+                "sanctum"
+            ],
+            "support": {
+                "issues": "https://github.com/laravel/sanctum/issues",
+                "source": "https://github.com/laravel/sanctum"
+            },
+            "time": "2026-11-11T14:11:40+00:00",
+            "published-time": "2026-11-17T15:20:05+00:00"
         },
         {
             "name": "laravel/serializable-closure",
@@ -6463,16 +6528,16 @@
         },
         {
             "name": "laravel/pint",
-            "version": "v1.30.4",
+            "version": "v1.30.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/pint.git",
-                "reference": "a96cb6eee2961905d2fce7207aefb80945bf6b28"
+                "reference": "87ef1ac58a75f35bc233d6e1fd7af0ae2735f5bd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/pint/zipball/a96cb6eee2961905d2fce7207aefb80945bf6b28",
-                "reference": "a96cb6eee2961905d2fce7207aefb80945bf6b28",
+                "url": "https://api.github.com/repos/laravel/pint/zipball/87ef1ac58a75f35bc233d6e1fd7af0ae2735f5bd",
+                "reference": "87ef1ac58a75f35bc233d6e1fd7af0ae2735f5bd",
                 "shasum": ""
             },
             "require": {
@@ -6483,15 +6548,15 @@
                 "php": "^8.2.0"
             },
             "require-dev": {
-                "composer/semver": "^3.4.4",
-                "friendsofphp/php-cs-fixer": "^3.95.18",
-                "illuminate/view": "^12.65.0",
-                "larastan/larastan": "^3.10.0",
+                "composer/semver": "^3.6.1",
+                "friendsofphp/php-cs-fixer": "^3.95.33",
+                "illuminate/view": "^12.77.0",
+                "larastan/larastan": "^3.16.0",
                 "laravel-zero/framework": "^12.1.0",
-                "laravel/agent-detector": "^2.0.2",
-                "laravel/prompts": "^0.3.22",
-                "mockery/mockery": "^1.6.12",
-                "nunomaduro/termwind": "^2.4.0",
+                "laravel/agent-detector": "^2.0.5",
+                "laravel/prompts": "^0.3.29",
+                "mockery/mockery": "^1.6.15",
+                "nunomaduro/termwind": "^2.4.1",
                 "pestphp/pest": "^3.8.7"
             },
             "bin": [
@@ -6529,8 +6594,8 @@
                 "issues": "https://github.com/laravel/pint/issues",
                 "source": "https://github.com/laravel/pint"
             },
-            "time": "2026-08-05T16:47:22+00:00",
-            "published-time": "2026-08-05T17:06:35+00:00"
+            "time": "2026-12-14T18:03:27+00:00",
+            "published-time": "2026-12-14T18:10:59+00:00"
         },
         {
             "name": "laravel/sail",

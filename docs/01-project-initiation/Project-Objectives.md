@@ -1,4 +1,4 @@
-﻿# Project Objectives
+# Project Objectives
 
 Status: Draft
 

@@ -1,4 +1,4 @@
-﻿# Project Scope
+# Project Scope
 
 Status: Draft
 

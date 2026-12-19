@@ -1,4 +1,4 @@
-﻿# Synchronization Design
+# Synchronization Design
 
 Status: Draft
 

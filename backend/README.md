@@ -1,6 +1,10 @@
 # خادم Laravel لنظام حجز المواعيد الطبية
 
-هذا هو جذر الخادم داخل المستودع. إصدار Laravel الذي استجاب لفحص التأسيس هو `12.76.0`. يخدم التصميم تطبيق المرضى ومنصة الموظفين وشاشة الانتظار من مشروع واحد يُنشر محليًا وسحابيًا.
+التنظيم الحالي في [تقرير المعمارية](../docs/09-development-guide/Architecture-Review.md). المتحكمات تستدعي Application؛ الكتابة في Infrastructure داخل الوحدة المالكة. فصلت إدارة الحساب والموظف والتدقيق مع الحفاظ على المعاملة. MedicalAccount باقٍ في مساره لتوافق رموز Sanctum.
+
+للتحقق من backend شغّل `php artisan test --no-ansi`، ومن جذر المستودع `python deployment/scripts/check_architecture.py`. TestCase يرفض أي قاعدة غير SQLite :memory: قبل fixtures. لا تستخدم DatabaseSeeder الافتراضي أو migrate:fresh على medical_local/medical_cloud.
+
+هذا هو جذر الخادم داخل المستودع. إصدار Laravel الحالي المثبت هو `12.77.0`. يخدم التصميم تطبيق المرضى ومنصة الموظفين وشاشة الانتظار من مشروع واحد يُنشر محليًا وسحابيًا.
 
 ### تشغيل نسخة التطوير المجهزة
 
@@ -26,13 +30,13 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 | المسار | ما يخصه |
 | --- | --- |
-| `bootstrap/app.php` و`routes/web.php` | تسجيل مسار الصحة `/up` وصفحة الترحيب `/`. |
-| `routes/api.php` و`routes/internal.php` | موضعان خُصّصا للتكامل مع التطبيق والخوادم. تحقّق من التسجيل الفعلي بواسطة `route:list` قبل تجربة مسار. |
-| `app/Models/` | توجد مجلدات تحمل أسماء الوحدات الست عشرة. يعرض دليل الوحدات مسؤولياتها، ويثبت الاختبار سلوكها عند التنفيذ. |
-| `database/migrations/` | ملفات القالب للمستخدمين والتخزين المؤقت والمهام. تحفظ مراجعة بنية جداول المشروع في مجلد البيانات المرجعي. |
+| bootstrap/app.php وroutes/web.php | /up للصحة و/health للتشخيص المحلي. الدخول /staff/login مستقل عن /preview/staff-login. |
+| routes/api.php وroutes/internal.php | [جلسة المريض السحابية](../docs/06-api/Patient-Login.md) مسجّلة. ملف internal غير مسجّل. راجع [المسارات](../docs/09-development-guide/maps/api-map.md). |
+| app/Models/ | يبقى MedicalAccount.php لتوافق Sanctum. الوحدة تملك كتابة بياناتها. راجع [الملكية](../docs/03-architecture/Data-Ownership.md). |
+| database/migrations/ | الترحيلات المشتركة بعد V1 للمهام وترقيم الموظف والترقيم العام وSanctum. استخدم [دليل التأسيس](../docs/09-development-guide/Fresh-Clone.md). |
 | `config/database.php` | تعريفات اتصالات Laravel. استخدم دليل المرحلة لاختبار اتصال MySQL مؤقت ومحدد. |
 
-### ما الذي يخص الحجز؟
+### مسار الحجز المخطط
 
 تنسق المواعيد `MOD-06` طلب الحجز. تتحقق المالية `MOD-07` من الدفع وتثبّت السعة `MOD-05` التخصيص عند المالك الحالي. في `FLOW-X04` قد تكون الدفعة معتمدة ويبقى تأكيد الموعد معلقًا. تعرض الواجهة النتيجتين كما وردتا من الخادم.
 

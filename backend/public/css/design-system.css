@@ -1,0 +1,89 @@
+:root {
+    /* Brand Colors */
+    --navy: #0E1729;
+    --primary: #0D9487;
+    --primary-dark: #0D484E;
+    --mint: #5DE9D4;
+    --mint-light: #BEF6ED;
+    --aqua: #E8F6F7;
+
+    /* Surface Colors */
+    --background: #F7FAFB;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+
+    /* Text Colors */
+    --text-primary: #0E1729;
+    --text-secondary: #64748B;
+
+    /* Semantic Colors */
+    --success: #15803D;
+    --success-bg: #DCFCE7;
+
+    --warning: #A16207;
+    --warning-bg: #FEF3C7;
+
+    --danger: #DC2626;
+    --danger-bg: #FEE2E2;
+
+    --info: #2563EB;
+    --info-bg: #DBEAFE;
+
+    /* Typography */
+    --font-family: "IBM Plex Sans Arabic", Arial, sans-serif;
+
+    --font-page-title: 28px;
+    --font-section-title: 20px;
+    --font-body: 14px;
+    --font-caption: 12px;
+
+    /* Border Radius */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+
+    /* Action Color */
+    --primary-action: #0F766E;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: var(--font-body);
+    background: var(--background);
+    color: var(--text-primary);
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}

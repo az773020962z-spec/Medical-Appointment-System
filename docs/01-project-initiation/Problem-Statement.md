@@ -1,4 +1,4 @@
-﻿# Problem Statement
+# Problem Statement
 
 Status: Draft
 

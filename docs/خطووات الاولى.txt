@@ -12,9 +12,9 @@
 ............................
 لكي نستطيع اضافه المشروع الى githup 
 نستمر بعد الخطوات السابقه
-git config user.name"الاسم الذي في githup"
+git config --local user.name "Example Developer"
 الان تم ادخال اسم المستخدم والان نضيف الايميل 
-git config user.email "amro@gmail.com"
+git config --local user.email "developer@example.com"
 
 هاذه الاوامر يمكن تطبيقها على كل مشروع
 

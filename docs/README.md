@@ -1,8 +1,33 @@
 # Project Documentation
 
+## اختر مهمتك
+
+|أريد أن|أبدأ هنا|ثم أتحقق من|
+|---|---|---|
+|أفهم المشروع|[الفكرة](01-project-initiation/Project-Overview.md)|[النطاق](01-project-initiation/Project-Scope.md) و[القرارات](12-decisions/Decision-Log.md)|
+|أدرس وحدة|[حالة الوحدات](09-development-guide/Modules-Guide.md)|[مالك الكتابة](03-architecture/Data-Ownership.md) و[الاعتماديات](03-architecture/Module-Dependencies.md)|
+|أبرمج شاشة|[فهرس التصاميم والحالات](08-ui-ux/Screen-Navigator.html#ux)|[المهام الناقصة](08-ui-ux/Screen-Navigator.html#review16) و[Flutter](../mobile/README.md) أو [Blade](09-development-guide/maps/backend-map.md)|
+|أنفذ API|[المسارات المسجلة](09-development-guide/maps/api-map.md)|[عقد المريض](06-api/Patient-Login.md) و[التصميم المستهدف](06-api/API-Endpoints.md)|
+|أضيف ملفًا أو أعدّله|[توزيع المسؤوليات](09-development-guide/File-Placement-Guide%20%281%29.md)|[الشجرة](09-development-guide/Project-Structure.md) و[الطبقات](03-architecture/Module-Design-Guide.md)|
+|أضيف ترحيلًا|[التجهيز والترقية](09-development-guide/Fresh-Clone.md)|[مرجع المخطط](../database/schema/README.md) واختبار القاعدتين المعزولتين|
+|أختبر وظيفة|[معايير القبول](10-testing/Acceptance-Criteria.md)|[النتائج وحدودها](10-testing/Test-Results.md)|
+|أستأنف عمل الفريق|[نقطة التوقف](09-development-guide/Codex-Handoff.md)|[توزيع العمل والفروع](09-development-guide/Three-Person-Plan.md) و[تعليمات Codex](../AGENTS.md)|
+
+المنفذ له كود. المختبر له نتيجة محددة النطاق. المخطط متطلب مستهدف. المقترح ينتظر قرارًا. المؤجل خارج العمل الحالي. لا تعني تغطية صفحة قبول رحلتها.
+
+[بدء العمل](09-development-guide/Fresh-Clone.md) · [نقطة الاستئناف](09-development-guide/Codex-Handoff.md) · [تسليم الفريق وخطة Git](09-development-guide/Architecture-Review.md). روابط المحادثات التاريخية قد تتطلب وصول صاحبها، وللفريق [سجل القرارات](12-decisions/Decision-Log.md) و[القرارات المفتوحة](12-decisions/Pending-Decisions.md).
+
+قبل تنفيذ أي وظيفة جديدة أو تعديل وظيفة قائمة، راجع [دليل تحديد مكان الملفات](09-development-guide/File-Placement-Guide%20%281%29.md) مع دليل الوحدات. حدّد مسؤولية الملف ومالك البيانات، وتتبع المستدعين والعقود والاختبارات وافحص إمكانية إعادة الاستخدام. أنشئ Presentation وApplication وDomain وInfrastructure عند الحاجة الفعلية فقط، دون فرض تقسيمات فرعية أو طبقات فارغة. اعرض أي تعارض على صاحب المشروع قبل حسمه.
+
+## نقطة الدخول بعد MODULE-CLEANUP
+
+[تقرير المعمارية وإعادة التنظيم](09-development-guide/Architecture-Review.md) · [جرد الملفات](09-development-guide/maps/architecture-inventory.csv) · [تغييرات المهمة](09-development-guide/maps/architecture-changes.csv) · [النمط المطبق للوحدات](03-architecture/Module-Design-Guide.md) · [تسليم الفريق](09-development-guide/Three-Person-Plan.md).
+
+المراجع الأصلية وثائق تحليل وتصميم ذات حالات اعتماد مختلفة. الأوصاف المؤرخة لملفات فارغة أو مسارات قديمة سجل تاريخي؛ حالة التنفيذ الحالية في الخرائط والتقرير.
+
 المرجع المركزي لجميع وثائق نظام حجز المواعيد الطبية.
 
-للتنفيذ الآن، ابدأ من [وثيقة التنفيذ خطوة بخطوة · PHASE-00](09-development-guide/PHASE-00-Step-by-Step.md). تشمل الوثيقة نتيجة مراجعة حجز واحد وطريقة التحقق من اتصال Laravel بقاعدة MySQL التجريبية.
+للتجهيز استخدم [Fresh-Clone](09-development-guide/Fresh-Clone.md). [سجل PHASE-00](09-development-guide/PHASE-00-Step-by-Step.md) يوثق التجارب الأولى.
 
 ## أدلة مجلدات المشروع
 
@@ -100,18 +125,18 @@
 
 <a id="setup-chat"></a>
 
-[خطوات تنفيذ المشروع](chatgpt-conversation://6b195fd8-558c-83ed-9406-afa3be89c741) — إفادة صاحب المشروع بإنشاء SQLite وتشغيل التطبيقين، ثم تأكيد إنشاء الهيكل.
+خطوات تنفيذ المشروع (محادثة تاريخية خاصة) — إفادة صاحب المشروع بإنشاء SQLite وتشغيل التطبيقين، ثم تأكيد إنشاء الهيكل.
 
 <a id="baseline-chat"></a>
 
-[مراجعة وتصميم النظام](chatgpt-conversation://6b159388-b718-83eb-9abc-3ec277c9c6ae) — مراجعة حدود الوحدات والاعتماديات وتغطية المسارات، ثم توحيد السجلات ومراجعة النسخة المرجعية. اعتماد السجلات مبدئي.
+مراجعة وتصميم النظام (محادثة تاريخية خاصة) — مراجعة حدود الوحدات والاعتماديات وتغطية المسارات، ثم توحيد السجلات ومراجعة النسخة المرجعية. اعتماد السجلات مبدئي.
 
 <a id="design-chat"></a>
 
-[اقتراح آلية المراجعة المالية](chatgpt-conversation://6b11b9ca-de78-83eb-b873-4d86f7727888) — نص صاحب المشروع لاستكمال GAP-001، واعتماد المعمارية والتقنيات وتصميم API ثم المزامنة والواجهات وهيكل المشروع وخطة مراحله.
+اقتراح آلية المراجعة المالية (محادثة تاريخية خاصة) — نص صاحب المشروع لاستكمال GAP-001، واعتماد المعمارية والتقنيات وتصميم API ثم المزامنة والواجهات وهيكل المشروع وخطة مراحله.
 
 ### موضع ملف تصميم الوحدات
 
-يحوي الملف الأصلي `03-architecture/Module-Design.md` مصنف Excel. حُفظ كما هو. رابط تصميم الوحدات في الفهرس يفتح النسخة النصية المجاورة.
+كان Module-Design.md ملفًا بتنسيق داخلي مختلف، وهو محذوف من مساحة العمل قبل المراجعة. لم تتم استعادته. المرجع الموجود هو [Module-Design-Guide.md](03-architecture/Module-Design-Guide.md).
 
 [تحديث التوثيق · 9 ديسمبر 2026](CHANGELOG.md) · [موقف التنفيذ في 9 ديسمبر 2026](09-development-guide/Development-Progress.md)

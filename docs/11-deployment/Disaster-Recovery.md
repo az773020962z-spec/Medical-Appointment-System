@@ -1,4 +1,4 @@
-﻿# Disaster Recovery
+# Disaster Recovery
 
 Status: Draft
 

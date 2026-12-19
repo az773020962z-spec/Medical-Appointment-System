@@ -1,4 +1,4 @@
-﻿# Patient App
+# Patient App
 
 Status: Draft
 

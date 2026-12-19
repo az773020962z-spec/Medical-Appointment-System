@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Modules\Authentication\Infrastructure\AuthorizationService;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
 class MedicalAccount extends Authenticatable
 {
+    use HasApiTokens;
+
     protected $table = 'users';
 
     public $incrementing = false;
@@ -29,14 +33,6 @@ class MedicalAccount extends Authenticatable
             return false;
         }
 
-        return $this->getConnection()->table('user_roles')
-            ->join('users', 'users.id', '=', 'user_roles.user_id')
-            ->join('roles', 'roles.id', '=', 'user_roles.role_id')
-            ->join('role_permissions', 'role_permissions.role_id', '=', 'roles.id')
-            ->join('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
-            ->where('users.id', $this->getKey())
-            ->where('users.is_active', true)
-            ->where('permissions.name', $permission)
-            ->exists();
+        return app(AuthorizationService::class)->hasPermission($this->getConnection(), (string) $this->getKey(), $permission);
     }
 }

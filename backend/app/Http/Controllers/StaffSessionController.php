@@ -1,13 +1,15 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use Illuminate\Database\Eloquent\Builder;
+use App\Modules\MasterData\Application\CenterCatalog;
+use App\Modules\MasterData\Infrastructure\EmployeeDirectory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class StaffSessionController extends Controller
 {
-    public function login(Request $request)
+    public function login(Request $request, EmployeeDirectory $employees)
     {
         $input = $request->validate(['username' => ['required', 'string', 'max:50'],
             'password' => ['required', 'string', 'max:255']]);
@@ -16,8 +18,7 @@ class StaffSessionController extends Controller
         if (! $guard->attempt([
             ...$input,
             'is_active' => true,
-            fn (Builder $query) => $query->whereExists(fn ($employee) => $employee
-                ->selectRaw('1')->from('employees')->whereColumn('employees.user_id', 'users.id')),
+            $employees->constrainStaffLogin(...),
         ])) {
             return back()->withErrors(['username' => 'تعذّر تسجيل الدخول بهذه البيانات.'])
                 ->withInput($request->only('username'));
@@ -28,11 +29,11 @@ class StaffSessionController extends Controller
         return redirect()->route('staff.home');
     }
 
-    public function home(Request $request, \App\Modules\MasterData\CenterCatalog $catalog)
+    public function home(Request $request, CenterCatalog $catalog, EmployeeDirectory $employees)
     {
         $user = $request->user('staff');
         if (! $user || ! $user->is_active
-            || ! $user->getConnection()->table('employees')->where('user_id', $user->getKey())->exists()) {
+            || ! $employees->hasEmployee($user)) {
             return $this->logout($request);
         }
 

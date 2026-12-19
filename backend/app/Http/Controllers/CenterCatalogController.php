@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Modules\MasterData\CenterCatalog;
+use App\Modules\MasterData\Application\CenterCatalog;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class CenterCatalogController extends Controller
 {
@@ -14,16 +13,15 @@ class CenterCatalogController extends Controller
     {
         $center = $this->catalog->managedCenter($request->user('staff'));
         abort_unless($center, 403);
+
         return $center;
     }
 
     public function index(Request $request)
     {
         $center = $this->center($request);
-        return view('admin.center-catalog', [
-            'departments' => DB::table('departments')->where('center_id', $center)->orderBy('name')->get(['name', 'is_active']),
-            'rooms' => DB::table('rooms')->where('center_id', $center)->orderBy('room_number')->get(['room_number', 'name', 'is_active']),
-        ]);
+
+        return view('admin.center-catalog', $this->catalog->listing($center));
     }
 
     public function department(Request $request)
@@ -33,6 +31,7 @@ class CenterCatalogController extends Controller
             'name.required' => 'أدخل اسم القسم.', 'name.max' => 'الحد الأقصى لاسم القسم 100 محرف.',
         ]);
         $this->catalog->addDepartment($center, $request->user('staff')->id, $data['name']);
+
         return to_route('staff.catalog')->with('status', 'تمت إضافة القسم.');
     }
 
@@ -45,6 +44,7 @@ class CenterCatalogController extends Controller
             'room_name.max' => 'الحد الأقصى لاسم الغرفة 100 محرف.',
         ]);
         $this->catalog->addRoom($center, $request->user('staff')->id, $data['room_name'] ?? null);
+
         return to_route('staff.catalog')->with('status', 'تمت إضافة الغرفة.');
     }
 }

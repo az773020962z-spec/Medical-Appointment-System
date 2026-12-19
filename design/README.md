@@ -1,5 +1,19 @@
 # README · دليل أصول التصميم
 
+## نسخ العرض المنقحة
+
+تاريخ كل صف هو تاريخ التصميم المصدر. البصمات تخص نسخ العرض الحالية فقط. تبقى الأصول خارج سلسلة التسليم، ولا تُضمّن في فروع الفريق أو الوسوم.
+نسخ العرض صور مسطحة تحتفظ بترتيب الصفحات. استُبدلت الهويات والقيم بمؤشرات T وأصفار وDemo، وحُذفت الصور والروابط الأصلية. قد تختلف الخطوط وبعض الكلمات والرموز. راجع المواصفات للنصوص الدقيقة. لا تصلح هذه النسخ لاختبار مبالغ أو مسح رموز أو استنتاج اعتماد أو صلاحية.
+
+## تصديرات UX Pilot
+[فهرس الصفحات والمصفوفتان وبطاقات المصمم](../docs/08-ui-ux/Screen-Navigator.html#ux). تحفظ الإصدارات كاملة. التاريخ من الاسم الأصلي وليس قرار اعتماد. إصدار 7 ديسمبر هاتف رغم تسميته wep. لا تعتمد سياسة أو قيمة مالية من صورة.
+
+|تاريخ الإصدار|المصدر السابق داخل design/figma|التصدير|الصفحات|SHA-256|
+|---|---|---|---|---|
+|2026-12-18|Patient-App/uxpilot-app-12-18-26.pdf|[UXPilot-Patient-Mobile-2026-12-18.pdf](exports/UI-Screens/UXPilot-Patient-Mobile-2026-12-18.pdf)|18|affc229dd0c9a1190f49e4d5978519e0ecd730fca366b3c21b240810ee8d7405|
+|2026-12-07|Staff-Dashboard/uxpilot-wep-12-07-26.pdf|[UXPilot-Patient-Mobile-2026-12-07.pdf](exports/UI-Screens/UXPilot-Patient-Mobile-2026-12-07.pdf)|11|23def656e7bdc4ef1e836bce0b61051b353ecd7d8cadb927cc33a71bfdaa2f7c|
+|2026-12-16|Staff-Dashboard/uxpilot-wep-12-16-26.pdf|[UXPilot-Staff-Web-2026-12-16.pdf](exports/UI-Screens/UXPilot-Staff-Web-2026-12-16.pdf)|27|f74ecfe48afa47382b3ba583b913c2599abc0b0cf1b73e682f4c240975f70891|
+
 Status: Draft
 
 ## Purpose

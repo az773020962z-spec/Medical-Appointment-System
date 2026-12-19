@@ -43,3 +43,11 @@
 [تصميم قاعدة البيانات وقاموسها](../الملفات%20الكامله/تصميم%20قاعدة%20بيانات%20نظام%20حجز%20المواعيد%20الطبية.docx) · [التصميم المعماري ومسارات العمل](../الملفات%20الكامله/02-design.docx) · [مراجعة وتصميم النظام — توحيد السجلات ومراجعة النسخة المرجعية](../README.md#baseline-chat)
 
 [تسليم ملكية السعة](../07-synchronization/Capacity-Ownership.md) · [كيف تتعاون الوحدات داخل Laravel](Module-Design-Guide.md) · [قاموس الجداول والحقول](../04-database/Data-Dictionary.md) · [فهرس الوثائق](../README.md)
+
+## تطبيق الملكية في الكود · 16 ديسمبر 2026
+
+Authentication يملك أيضًا جدول Sanctum التقني personal_access_tokens. توليد الأرقام في record_number_counters بنية تحتية مشتركة داخل قاعدة الدور؛ ليس وحدة أعمال سابعة عشرة. جدول migrations وجداول Laravel jobs تخص تشغيل الإطار.
+
+AccountStore يكتب users وRBAC. EmployeeDirectory يكتب employees، وCatalogStore يكتب departments/rooms. AuditLogWriter يملك audit_logs، وOutboxService يملك sync_events. ينسق app/Application العملية الذرية باستخدام الاتصال نفسه. قراءة MasterData للأدوار أو أسماء المستخدمين لا تعطيه حق تعديلها.
+
+لم تُطبق مزامنة هوية الأدوار أو مرسل/مستقبل الأحداث أو نقل ملكية السعة بهذا الفصل. [العقود الداخلية وحدود التحقق](../09-development-guide/Architecture-Review.md).

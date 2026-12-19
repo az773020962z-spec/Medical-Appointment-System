@@ -154,3 +154,11 @@ GoogleService-Info.plist
 /mobile/cd
 /mobile/flutter
 /mobile/php
+
+# Local binaries and encrypted database snapshots
+/backend/curl.exe
+*.dpapi
+*.dpapi.*
+*.sql.gz
+*.sql.zip
+*.sql.bak

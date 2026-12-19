@@ -1,4 +1,4 @@
-﻿# Stakeholders
+# Stakeholders
 
 Status: Draft
 

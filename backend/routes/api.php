@@ -1,0 +1,11 @@
+<?php
+
+use App\Http\Controllers\Api\PatientSessionController;
+use App\Http\Middleware\CloudApi;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(CloudApi::class)->prefix('v1/auth')->controller(PatientSessionController::class)->group(function () {
+    Route::post('login', 'login')->middleware('throttle:patient-login');
+    Route::get('me', 'me');
+    Route::post('logout', 'logout');
+});
