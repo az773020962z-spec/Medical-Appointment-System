@@ -1,5 +1,7 @@
 # Project Documentation
 
+[دورة التعاون V1](09-development-guide/Workflows.md) · [بطاقات الأعضاء](09-development-guide/Three-Person-Plan.md) · [الاستئناف](09-development-guide/Codex-Handoff.md)
+
 ## اختر مهمتك
 
 |أريد أن|أبدأ هنا|ثم أتحقق من|

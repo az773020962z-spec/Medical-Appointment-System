@@ -1,5 +1,7 @@
 # دليل تحديد مكان الملفات ومراجعة الهيكل البرمجي
 
+بعد تحديد المسؤولية راجع [ملكية الملفات](Three-Person-Plan.md). مكان الملف لا يمنح حق تعديل ملف مشترك دون تنسيق.
+
 ### MODULE-CLEANUP
 تبقى جذور الوحدات الست عشرة في Git بعلامة .gitkeep واحدة لكل وحدة فارغة فقط. أزل العلامة مع أول ملف. تُنشأ Presentation وApplication وDomain وInfrastructure عند الحاجة. لا تُعد قوالب الحجز. تبقى Blade في backend/resources/views والأصول المباشرة في backend/public والمعاينة مستقلة عن الدخول. احتفظ بـ Vite. في mobile/lib استخدم app وcore وfeatures دون مجلدات استباقية. راجع دليل mobile/README.md وفهرس docs/08-ui-ux/Screen-Navigator.html قبل برمجة الشاشة. التصميم دليل بصري ولا يحسم قواعد الأعمال.
 

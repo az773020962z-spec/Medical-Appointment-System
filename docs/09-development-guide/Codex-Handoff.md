@@ -1,5 +1,17 @@
 # نقطة استئناف العمل
 
+## استئناف فردي
+هذا الملف للحالة العامة ويحدثه منسق الدمج. لكل عضو ومهمة تعليق مستقل في Issue أو مسودة محلية خاصة حتى إنشائها. لا تنسخ أسرارًا أو بيانات شخصية. التعليق لا يحفظ الملفات غير الملتزم بها.
+
+    Task / Owner / Reviewer:
+    Branch / Base SHA / Last SHA:
+    Allowed / Shared / Forbidden:
+    Completed / Changed files / Uncommitted:
+    Contract / Decisions / Test commands and results:
+    Blocker / Dependency / Next exact action:
+
+عند الاستئناف قارن التعليق مع Git والملفات وراجع الفرق أولًا. اطلب التنسيق عند الاختلاف. راجع [بطاقات البداية](Three-Person-Plan.md).
+
 ## PHASE-01 · جاهزية الفريق بعد اعتماد Baseline V1
 
 دُمجت الالتزامات التسعة عبر [PR 1](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/1). يشير الوسم المشروح baseline-v1.0.0 إلى 89e3b00eb29586f4ac2421854e2947fcbcee8a64. النسخة مرجع تطوير. لم يبدأ APP-02 ولم تُغلق المرحلة. حافظ على سرية الأصول الخاصة وراجع حقول المؤلفين التاريخية قبل مشاركة المراجع خارج الفريق.
