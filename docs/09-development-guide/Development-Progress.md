@@ -1,5 +1,7 @@
 # Development Progress
 
+PHASE-01 مفتوحة. BE-01 وUI-01 وWEB-01 بطاقات مقترحة لم يبدأ تنفيذها. عند قبول دفعة سجّل المرحلة وPR وSHA والاختبارات والاستثناءات وقرار الإغلاق. راجع [بوابات التسليم](Implementation-Order.md).
+
 ## Current Phase
 
 PHASE-01 قيد التنفيذ. [الوضع الحالي](Codex-Handoff.md) و[نتائج الاختبارات](../10-testing/Test-Results.md).

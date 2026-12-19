@@ -1,5 +1,7 @@
 # Coding Standards
 
+اتبع [بروتوكول Git والمراجعة](Workflows.md). تحقق من فرق الملفات ونطاق البطاقة ونتائج Laravel وFlutter والفحص المعماري. راجع كل التزام صادر بحثًا عن بيانات خاصة.
+
 ## قواعد التنفيذ الحالية · 16 ديسمبر 2026
 
 - اسم PHP وnamespace يتبع PSR-4 ومسار الملف. المتحكمات تبقى في app/Http، وخدمة الوحدة في Modules/<Owner>/<Layer>. أسماء Dart snake_case، والكلاسات UpperCamelCase.
