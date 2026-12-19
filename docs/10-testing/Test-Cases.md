@@ -25,6 +25,18 @@ Status: Draft
 
 TC-CAP-06 يتتبع تسليم المالك عبر SCR-OPS-04. وTC-FIN-04 يتتبع التصحيح أو الاستكمال مرة واحدة في المساحة المالية ومساحة المريض. وTC-ATT-03 يغطي ترشيح الغياب ثم الاعتماد البشري. تبقى الحالات في انتظار دليل التنفيذ.
 
+### BE-01
+
+تغطية [PatientLoginTest](../../backend/tests/Feature/PatientLoginTest.php) لعقد [جلسة المريض](../06-api/Patient-Login.md) ضمن PHASE-01. يوضح الجدول نطاق الاختبارات الآلية دون تغيير معايير القبول أو إثبات رحلة الحجز الكاملة.
+
+| الاختبار | التغطية |
+| --- | --- |
+| `test_patient_can_read_account_and_revoke_only_the_current_token` | نجاح الدخول وقراءة الحساب والخروج وإبطال الرمز الحالي وحده مع بقاء الجلسة الأخرى صالحة. |
+| `test_rejects_invalid_inputs_credentials_staff_and_inactive_accounts` | رفض الحقول الناقصة (422) والاعتماد الخاطئ وحساب الموظف والحساب غير النشط (401)، وتقييد التكرار (429) مع Retry-After. |
+| `test_requires_cloud_and_rechecks_patient_state_on_protected_requests` | رفض قراءة الحساب دون رمز وبعد تعطيل الحساب (401)، ورفض الدخول على LOCAL ‏(404). |
+
+راجع [سجل نتائج التنفيذ](Test-Results.md) للأعداد والبيئة والحدود.
+
 ## References
 
 [خطة التسليم والتحقق](../الملفات%20الكامله/03-delivery-plan.docx) · [مواصفات المتطلبات SRS 0.2](../الملفات%20الكامله/ملفات%20وخريطه%20هيكل%20المشروع/02_Software_Requirements.docx) · [تصميم شاشة الانتظار](../الملفات%20الكامله/ملفات%20وخريطه%20هيكل%20المشروع/03_Public_Waiting_Display_UI_UX.docx)
