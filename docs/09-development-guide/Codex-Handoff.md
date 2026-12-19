@@ -1,8 +1,10 @@
 # نقطة استئناف العمل
 
-## نقطة الاستئناف · PHASE-01 · مراجعة PR 1
+## PHASE-01 · جاهزية الفريق بعد اعتماد Baseline V1
 
-بدأ التسليم من df91287، ثم تنظيف ab78f1a913 ثم التوثيق المنقح. طابق رأس release/baseline-v1 مع [طلب السحب](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/1) قبل استئناف العمل. لا تدفع المراجع الخاصة أو تضمّن الأصول. ينتظر الدمج والوسم وبدء APP-02 إذنًا مستقلاً.
+دُمجت الالتزامات التسعة عبر [PR 1](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/1). يشير الوسم المشروح baseline-v1.0.0 إلى 89e3b00eb29586f4ac2421854e2947fcbcee8a64. النسخة مرجع تطوير. لم يبدأ APP-02 ولم تُغلق المرحلة. حافظ على سرية الأصول الخاصة وراجع حقول المؤلفين التاريخية قبل مشاركة المراجع خارج الفريق.
+
+ابدأ من main نظيف. نفّذ git fetch origin --tags ثم git pull --ff-only origin main وافتح فرعًا لكل بطاقة معتمدة. عند وجود تغييرات محلية توقف ونسّق مع صاحبها. راجع [التجهيز](Fresh-Clone.md) و[تقسيم العمل](Three-Person-Plan.md).
 راجع [دليل الفريق](../README.md) و[نتائج الاختبارات](../10-testing/Test-Results.md). جلسة المريض في Laravel منفذة. ربط APP-02 في Flutter ومراجعة بنود التصميم مؤجلان. لا انتقال للمرحلة التالية.
 
 ## MODULE-CLEANUP · على release/baseline-v1 بعد df91287
