@@ -252,45 +252,6 @@
 
 
 /* =========================
-   Login Options
-========================= */
-
-.login-options {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-
-    gap: 12px;
-    margin-bottom: 20px;
-
-    font-size: var(--font-caption);
-}
-
-.remember-option {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-
-    color: var(--text-secondary);
-    cursor: pointer;
-}
-
-.remember-option input {
-    accent-color: var(--primary);
-    width: 16px;
-    height: 16px;
-}
-
-.text-button {
-    border: none;
-    background: transparent;
-    color: var(--primary-dark);
-    padding: 0;
-}
-
-
-/* =========================
    Login Button
 ========================= */
 
@@ -334,10 +295,8 @@
     color: #B91C1C;
 }
 
-.alert-info {
-    background: var(--info-bg);
-    color: #1D4ED8;
-    margin-top: 16px;
+.password-toggle[hidden] {
+    display: none;
 }
 
 .system-notice {
@@ -363,41 +322,6 @@
 
 .notice-icon {
     font-size: 18px;
-}
-
-
-/* =========================
-   Server Status
-========================= */
-
-.server-status {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-
-    margin-top: 20px;
-}
-
-.status-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-
-    padding: 6px 12px;
-
-    border-radius: 20px;
-    background: #E2E8F0;
-    color: #475569;
-
-    font-size: var(--font-caption);
-}
-
-.status-dot {
-    width: 8px;
-    height: 8px;
-
-    background: #94A3B8;
-    border-radius: 50%;
 }
 
 

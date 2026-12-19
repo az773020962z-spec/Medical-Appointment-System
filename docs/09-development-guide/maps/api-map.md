@@ -1,8 +1,8 @@
 # خريطة مسارات الاتصال
 
-## المسارات المسجلة فعليًا · 23 مسارًا في بيئة الاختبار
+## المسارات المسجلة فعليًا · 21 مسارًا في بيئة الاختبار
 
-استُخرجت القائمة من php artisan route:list --json. يحتوي التصميم في API-Endpoints على مسارات مستقبلية أكثر من هذه القائمة؛ internal.php غير مسجل ولا توجد واجهة انتظار أو مزامنة تشغيلية بعد. لم تغير إعادة التنظيم أسماء المسارات أو طرقها. مسار preview أضيف بالتوازي خارج المهمة.
+استُخرجت القائمة من php artisan route:list --json. يحتوي التصميم في API-Endpoints على مسارات مستقبلية أكثر من هذه القائمة؛ internal.php غير مسجل ولا توجد واجهة انتظار أو مزامنة تشغيلية بعد. لم تغير إعادة التنظيم أسماء المسارات أو طرقها. أزال WEB-02 مساري المعاينة.
 
 | الطريقة | المسار | الاسم | معالج الطلب | الحماية/الحالة |
 | --- | --- | --- | --- | --- |
@@ -10,8 +10,6 @@
 | POST | /api/v1/auth/logout | — | Api\PatientSessionController@logout | CLOUD؛ Bearer Sanctum وPATIENT نشط وقدرة patient |
 | GET / HEAD | /api/v1/auth/me | — | Api\PatientSessionController@me | CLOUD؛ Bearer Sanctum وPATIENT نشط وقدرة patient |
 | GET / HEAD | /health | — | FoundationController@health | loopback |
-| GET / HEAD | /preview/staff-login | preview.staff.login | ViewController | عرض المعاينة مستقل عن جلسة الدخول |
-| POST | /preview/staff-login | preview.staff.login.receive | StaffLoginPreviewController@login | المعاينة في بيئة local فقط، و404 في غيرها، دون جلسة دخول حقيقية |
 | GET / HEAD | /sanctum/csrf-cookie | sanctum.csrf-cookie | Laravel\Sanctum\Http\Controllers\CsrfCookieController@show | مسار يولّده Laravel/Sanctum؛ ليس شاشة أعمال مكتملة |
 | GET / HEAD | /staff | foundation | FoundationController@index | loopback + debug + local/cloud |
 | GET / HEAD | /staff/center-catalog | staff.catalog | CenterCatalogController@index | center_admin؛ حساب وموظف ومركز نشطون |

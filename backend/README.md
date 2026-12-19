@@ -30,7 +30,7 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 | المسار | ما يخصه |
 | --- | --- |
-| bootstrap/app.php وroutes/web.php | /up للصحة و/health للتشخيص المحلي. الدخول /staff/login مستقل عن /preview/staff-login. |
+| bootstrap/app.php وroutes/web.php | /up للصحة و/health للتشخيص المحلي. دخول الموظفين عبر GET وPOST على /staff/login فقط. |
 | routes/api.php وroutes/internal.php | [جلسة المريض السحابية](../docs/06-api/Patient-Login.md) مسجّلة. ملف internal غير مسجّل. راجع [المسارات](../docs/09-development-guide/maps/api-map.md). |
 | app/Models/ | يبقى MedicalAccount.php لتوافق Sanctum. الوحدة تملك كتابة بياناتها. راجع [الملكية](../docs/03-architecture/Data-Ownership.md). |
 | database/migrations/ | الترحيلات المشتركة بعد V1 للمهام وترقيم الموظف والترقيم العام وSanctum. استخدم [دليل التأسيس](../docs/09-development-guide/Fresh-Clone.md). |

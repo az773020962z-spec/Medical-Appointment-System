@@ -1,6 +1,6 @@
 # Security Architecture
 
-المعاينة GET /preview/staff-login منفصلة عن /staff/login. يتحقق StaffLoginPreviewController عند POST من بيئة local ويرفض غيرها بـ404. لا تستخدم بيانات حقيقية في المعاينة. راجع [المسارات](../09-development-guide/maps/api-map.md).
+يعرض GET /staff/login نموذج Blade. يرسل POST إلى المسار نفسه مع CSRF وتقييد المحاولات throttle:5,1. تُجدّد الجلسة بعد نجاح الدخول. راجع [المسارات](../09-development-guide/maps/api-map.md).
 
 ## ضوابط الوصول المنفذة والفروق المحفوظة · 16 ديسمبر 2026
 

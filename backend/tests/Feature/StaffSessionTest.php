@@ -8,9 +8,43 @@ use Tests\TestCase;
 
 class StaffSessionTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+    }
+
+    public function test_staff_preview_is_removed(): void
+    {
+        $this->get('/preview/staff-login')->assertNotFound();
+        $this->post('/preview/staff-login')->assertNotFound();
+        $this->assertFalse(app('router')->has('preview.staff.login'));
+        $this->assertFalse(app('router')->has('preview.staff.login.receive'));
+    }
+
+    public function test_staff_form_uses_the_real_endpoint_and_requires_credentials(): void
+    {
+        $this->get('/staff/login')->assertOk()
+            ->assertSee('action="'.route('staff.authenticate').'"', false)
+            ->assertSee('name="_token"', false)
+            ->assertSee('name="username"', false)
+            ->assertSee('name="password"', false)
+            ->assertSee('staff-login.css')->assertSee('staff-login.js')
+            ->assertDontSee('name="remember"', false);
+        $this->from('/staff/login')->post('/staff/login')
+            ->assertRedirect('/staff/login')->assertSessionHasErrors(['username', 'password']);
+    }
+
+    public function test_sixth_staff_login_attempt_is_throttled(): void
+    {
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $this->post('/staff/login')->assertSessionHasErrors(['username', 'password']);
+        }
+        $this->post('/staff/login')->assertStatus(429);
+    }
+
     public function test_only_an_active_employee_can_start_and_end_a_staff_session(): void
     {
-        config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
         DB::statement('CREATE TABLE users (id TEXT PRIMARY KEY, username TEXT, password TEXT, is_active INTEGER, full_name TEXT)');
         DB::statement('CREATE TABLE employees (user_id TEXT, center_id TEXT, employment_status TEXT)');
         DB::statement('CREATE TABLE medical_centers (id TEXT, is_active INTEGER)');
@@ -30,7 +64,17 @@ class StaffSessionTest extends TestCase
         DB::table('users')->update(['is_active' => true]);
         $this->post('/staff/login', $credentials)->assertSessionHasErrors('username');
         DB::table('employees')->insert(['user_id' => 'staff-1']);
+        $this->from('/staff/login')->post('/staff/login', [
+            'username' => 'demo', 'password' => 'synthetic-invalid',
+        ])->assertRedirect('/staff/login')->assertSessionHasErrors('username')
+            ->assertSessionHasInput('username', 'demo')->assertSessionMissing('_old_input.password');
+        $this->assertGuest('staff');
+        $this->get('/staff/login')->assertSee('تعذّر تسجيل الدخول بهذه البيانات.')
+            ->assertSee('value="demo"', false)->assertDontSee('synthetic-invalid');
+
+        $before = session()->getId();
         $this->post('/staff/login', $credentials)->assertRedirect(route('staff.home'));
+        $this->assertNotSame($before, session()->getId());
         $this->get('/staff/home')->assertOk()->assertSee('Demo Staff');
         $this->get('/staff/technical/errors')->assertForbidden();
         DB::table('roles')->insert(['id' => 'tech', 'name' => 'technician']);
