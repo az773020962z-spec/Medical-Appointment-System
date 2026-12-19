@@ -5,7 +5,7 @@
 ### جاهزية كل جهاز
 
 - [ ] افتح جذر Medical-Appointment-System في Codex. تحقق من صلاحية المستودع وgit --version وgit status وgit remote -v محليًا دون نشر بيانات الاتصال.
-- [ ] راجع [التجهيز](Fresh-Clone.md) وAGENTS.md و[التعاون](Workflows.md) و[الاستئناف](Codex-Handoff.md). حتى دمج دليل الفريق اقرأه من PR 3. لا تنشئ Issues حاليًا. احتفظ بمسودة الاستئناف الخاصة بكل عضو ومهمة خارج المستودع.
+- [ ] راجع [التجهيز](Fresh-Clone.md) وAGENTS.md و[التعاون](Workflows.md) و[الاستئناف](Codex-Handoff.md). اقرأ دليل الفريق من main المحدّث. لا تنشئ Issues حاليًا. احتفظ بمسودة الاستئناف الخاصة بكل عضو ومهمة خارج المستودع.
 - [ ] تأكد من main نظيف ومحدّث والوسم baseline-v1.0.0. أنشئ فرع المهمة من main بعد تكليفك. لا تفرع من فرع زميلك أو من فرع الوثائق.
 - [ ] تحقق من python --version وشغّل python deployment/scripts/check_architecture.py من الجذر.
 - [ ] الأول والثالث من backend يتحققان من php -v وcomposer --version وPDO SQLite وcomposer install من القفل. الاختبارات testing وSQLite في الذاكرة فقط. لا حاجة إلى تأسيس قواعد التشغيل لهذه البطاقات.
