@@ -1,0 +1,4 @@
+<full-backup-content>
+    <exclude domain="sharedpref" path="mawaeedi_session.xml" />
+    <exclude domain="sharedpref" path="FlutterSecureKeyStorage:mawaeedi_session.xml" />
+</full-backup-content>
