@@ -1,6 +1,6 @@
 # خريطة مسارات الاتصال
 
-## المسارات المسجلة فعليًا · 21 مسارًا في بيئة الاختبار
+## المسارات المسجلة فعليًا · 22 مسارًا في فرع صلاحيات الموظف
 
 استُخرجت القائمة من php artisan route:list --json. يحتوي التصميم في API-Endpoints على مسارات مستقبلية أكثر من هذه القائمة؛ internal.php غير مسجل ولا توجد واجهة انتظار أو مزامنة تشغيلية بعد. لم تغير إعادة التنظيم أسماء المسارات أو طرقها. أزال WEB-02 مساري المعاينة.
 
@@ -19,6 +19,7 @@
 | GET / HEAD | /staff/employees | staff.employees | StaffManagementController@index | staff.manage + roles.manage؛ ACTIVE ومركز نشط؛ نطاق المركز |
 | POST | /staff/employees | staff.employees.store | StaffManagementController@store | staff.manage + roles.manage؛ ACTIVE ومركز نشط؛ نطاق المركز |
 | PATCH | /staff/employees/{employee}/role | staff.employees.role | StaffManagementController@updateRole | staff.manage + roles.manage؛ ACTIVE ومركز نشط؛ نطاق المركز |
+| GET / HEAD | /staff/policies | staff.policies | CenterCatalogController@policies | مدير نشط ومركز فعال، إصدارات مركزه فقط |
 | GET / HEAD | /staff/home | staff.home | StaffSessionController@home | staff session؛ حساب نشط وسجل موظف |
 | GET / HEAD | /staff/login | staff.login | ViewController | صفحة عامة؛ POST محدود المحاولات ويشترط حسابًا نشطًا وسجل موظف |
 | POST | /staff/login | staff.authenticate | StaffSessionController@login | صفحة عامة؛ POST محدود المحاولات ويشترط حسابًا نشطًا وسجل موظف |

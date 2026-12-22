@@ -14,7 +14,11 @@
 <p><label>اسم المستخدم <input name="username" value="{{ old('username') }}" dir="ltr" maxlength="50" required></label></p>
 <p><label>الهاتف بالصيغة الدولية <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="+967…" dir="ltr" required></label></p>
 <p><label>المسمى الوظيفي <input name="job_title" value="{{ old('job_title') }}" maxlength="100" required></label></p>
-<p><label>الدور <select name="role">@foreach($roles as $key => $label)<option value="{{ $key }}" @selected(old('role') === $key)>{{ $label }}</option>@endforeach</select></label></p>
+<fieldset><legend>الأدوار</legend>
+@foreach($roles as $key => $label)
+<label><input type="checkbox" name="role[]" value="{{ $key }}" @checked(in_array($key, (array) old('role', ['staff']), true))> {{ $label }}</label>
+@endforeach
+</fieldset>
 <p><label>كلمة المرور (12 محرفًا على الأقل) <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label></p>
 <p><label>تأكيد كلمة المرور <input name="password_confirmation" type="password" autocomplete="new-password" required></label></p>
 <button>إنشاء حساب الموظف</button>
@@ -24,11 +28,15 @@
 @foreach($employees as $employee)
 @php($current = $assigned->get($employee->user_id, collect())->pluck('name'))
 <tr><td>{{ $employee->full_name }}</td><td>{{ $employee->username }}</td><td>{{ $employee->employee_number }}</td><td>
-@if($current->diff(array_keys($roles))->isEmpty())
+@if($employee->user_id !== auth('staff')->id() && $current->diff(array_keys($roles))->isEmpty())
 <form method="post" action="{{ route('staff.employees.role', $employee->id) }}">
 @csrf @method('PATCH')
-<label>دور {{ $employee->full_name }} <select name="role">@foreach($roles as $key => $label)<option value="{{ $key }}" @selected($current->contains($key))>{{ $label }}</option>@endforeach</select></label>
-<button>حفظ الدور</button></form>
+<fieldset><legend>الأدوار</legend>
+@foreach($roles as $key => $label)
+<label><input type="checkbox" name="role[]" value="{{ $key }}" @checked($current->contains($key))> {{ $label }}</label>
+@endforeach
+</fieldset>
+<button>حفظ الأدوار</button></form>
 @else
 {{ $current->map(fn($name) => $name === 'center_admin' ? 'مدير المركز' : ($roles[$name] ?? $name))->join('، ') }}
 @endif
