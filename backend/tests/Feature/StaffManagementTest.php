@@ -83,6 +83,38 @@ class StaffManagementTest extends TestCase
         $this->get($url)->assertForbidden();
     }
 
+    public function test_central_permissions_are_separate_and_audit_excludes_account_numbers(): void
+    {
+        DB::statement('CREATE TABLE payment_methods (id TEXT PRIMARY KEY, name TEXT, method_type TEXT, provider_code TEXT, is_active INTEGER DEFAULT 1)');
+        DB::statement('CREATE TABLE collection_accounts (id TEXT PRIMARY KEY, account_name TEXT, account_number TEXT, payment_method_id TEXT, is_active INTEGER DEFAULT 1)');
+        DB::statement('CREATE TABLE reference_values (id TEXT PRIMARY KEY, category TEXT, code TEXT, label TEXT, is_active INTEGER DEFAULT 1, UNIQUE(category,code))');
+        $this->actingAs(MedicalAccount::findOrFail('a'), 'staff');
+        $base = '/staff/master-data/';
+        foreach (['methods' => 'payment_methods', 'accounts' => 'collection_accounts', 'references' => 'reference_values'] as $section => $table) {
+            $this->get($base.$section)->assertForbidden();
+            $this->post($base.$section)->assertForbidden();
+            DB::table('permissions')->insert(['id' => $section, 'name' => $table.'.manage']);
+            DB::table('role_permissions')->insert(['role_id' => 'admin', 'permission_id' => $section]);
+            $this->get($base.$section)->assertOk();
+        }
+        $this->post($base.'methods', ['name' => 'Wallet', 'method_type' => 'WALLET'])->assertSessionHasErrors();
+        $this->post($base.'methods', ['name' => 'Wallet', 'method_type' => 'WALLET', 'provider_code' => 'test'])->assertSessionHasNoErrors();
+        $method = DB::table('payment_methods')->value('id');
+        $this->post($base.'accounts', ['account_name' => 'Test', 'payment_method_id' => $method,
+            'account_number' => 'PRIVATE-DEMO'])->assertSessionHasNoErrors();
+        $this->get($base.'accounts')->assertOk()->assertSee('Test')->assertDontSee('PRIVATE-DEMO');
+        $ref = ['category' => 'test', 'code' => 'a', 'label' => 'Initial'];
+        $this->post($base.'references', $ref)->assertSessionHasNoErrors();
+        $this->post($base.'references', $ref)->assertSessionHasErrors();
+        $id = DB::table('reference_values')->value('id');
+        $url = $base.'references/'.$id;
+        $this->patch($url, ['code' => 'b', 'is_active' => 0, 'label' => 'Edited'])->assertSessionHasErrors();
+        $this->patch($url, ['is_active' => 0, 'label' => 'Edited'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('reference_values', ['id' => $id, 'code' => 'a', 'label' => 'Edited', 'is_active' => 0]);
+        $this->assertDatabaseCount('audit_logs', 4);
+        $this->assertStringNotContainsString('PRIVATE-DEMO', DB::table('audit_logs')->pluck('new_values')->implode(''));
+    }
+
     private function assertManagementDenied(): void
     {
         $this->get('/staff/home')->assertOk()->assertDontSee(route('staff.employees'));

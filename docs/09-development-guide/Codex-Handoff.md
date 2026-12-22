@@ -1,5 +1,9 @@
 # نقطة استئناف العمل
 
+## PHASE-01 · feat/phase01-central-master-data
+
+مسارات GET وPOST ثم PATCH /{id} تحت /staff/master-data/ لأقسام methods وaccounts وreferences. الصلاحيات بالترتيب payment_methods.manage وcollection_accounts.manage وreference_values.manage مع توظيف ومركز فعالين. لا منح تلقائي. الهوية ثابتة والتعديل للاسم والحالة فقط دون حذف. يلزم تحديد الدور المركزي وخادم الكتابة قبل التفعيل.
+
 ## PHASE-01 · صلاحيات الموظف · 2026-12-23
 
 فرع feat/phase01-staff-access فوق 9e3231b مستقل عن #14. راجع [نتائج الاختبار](../10-testing/Test-Results.md) و[الصلاحيات](../06-api/Permissions.md). تحققت قراءة أدوار متعددة. أصبح إنشاء الموظف وتحديثه يدعمان مجموعة staff وtechnician. لا تمنح الأدوار المحمية من هذا النموذج. لم تتغير أهلية الدخول والتشخيص الفني.
