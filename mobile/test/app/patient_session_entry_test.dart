@@ -91,10 +91,16 @@ void main() {
     }, store);
   });
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> start(WidgetTester tester) async {
     await tester.pumpWidget(
       MyApp(sessions: repository, checkConnection: () async => true),
     );
+    await tester.pumpAndSettle();
+    expect(find.byType(PatientLoginPage), findsNothing);
+  }
+
+  Future<void> open(WidgetTester tester) async {
+    await start(tester);
     expect(calls, isEmpty);
     await tester.tap(find.text('تسجيل الدخول'));
     await tester.pumpAndSettle();
@@ -164,7 +170,7 @@ void main() {
   ) async {
     store.value = 'EXAMPLE_ONLY';
     answer = () async => throw TimeoutException('test');
-    await open(tester);
+    await start(tester);
     expect(find.text('تم تسجيل الدخول.'), findsNothing);
     answer = () async => _me;
     await tester.tap(find.text('إعادة التحقق'));
@@ -209,7 +215,7 @@ void main() {
     tester,
   ) async {
     store.value = 'EXAMPLE_ONLY';
-    await open(tester);
+    await start(tester);
     expect(calls, ['GET /api/v1/auth/me']);
     expect(find.text('تم تسجيل الدخول.'), findsOneWidget);
     expect(find.byType(PatientLoginPage), findsNothing);
@@ -221,8 +227,11 @@ void main() {
   ) async {
     store.value = 'EXAMPLE_ONLY';
     answer = () async => _expired;
-    await open(tester);
+    await start(tester);
     expect(store.value, isNull);
+    expect(find.text('تسجيل الدخول'), findsOneWidget);
+    await tester.tap(find.text('تسجيل الدخول'));
+    await tester.pumpAndSettle();
     expect(find.byType(PatientLoginPage), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -235,7 +244,7 @@ void main() {
     (tester) async {
       store.value = 'EXAMPLE_ONLY';
       answer = () async => throw const SocketException('offline');
-      await open(tester);
+      await start(tester);
       expect(find.byType(PatientLoginPage), findsNothing);
       expect(find.text('إعادة التحقق'), findsOneWidget);
       expect(store.value, 'EXAMPLE_ONLY');
@@ -249,7 +258,7 @@ void main() {
 
   testWidgets('failed cleanup blocks login and allows retry', (tester) async {
     store.value = 'EXAMPLE_ONLY';
-    await open(tester);
+    await start(tester);
     answer = () async => _logout;
     store.failClear = true;
     await tester.tap(find.text('تسجيل الخروج'));
@@ -271,8 +280,7 @@ void main() {
     await tester.pumpWidget(
       MyApp(sessions: repository, checkConnection: () async => true),
     );
-    await tester.tap(find.text('تسجيل الدخول'));
-    await tester.pump();
+    expect(find.text('جارٍ التحقق من الجلسة'), findsOneWidget);
     await tester.tap(find.text('اتصال المركز'));
     await tester.pump();
     pending.complete(_expired);

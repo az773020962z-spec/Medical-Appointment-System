@@ -19,7 +19,7 @@ class SessionCubit extends Cubit<SessionState> {
 
   final PatientSessionRepository repository;
 
-  Future<void> verify() async {
+  Future<void> verify({bool onStartup = false}) async {
     if (isClosed ||
         !const {
           SessionState.idle,
@@ -33,7 +33,8 @@ class SessionCubit extends Cubit<SessionState> {
     if (isClosed) return;
     emit(switch (status) {
       SessionStatus.active => SessionState.active,
-      SessionStatus.signedOut => SessionState.needsLogin,
+      SessionStatus.signedOut =>
+        onStartup ? SessionState.idle : SessionState.needsLogin,
       SessionStatus.unavailable => SessionState.unavailable,
     });
   }

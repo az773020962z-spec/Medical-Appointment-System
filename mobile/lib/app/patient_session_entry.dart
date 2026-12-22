@@ -34,7 +34,8 @@ class PatientSessionEntry extends StatelessWidget {
       );
     }
     return BlocProvider(
-      create: (_) => SessionCubit(sessions),
+      lazy: false,
+      create: (_) => SessionCubit(sessions)..verify(onStartup: true),
       child: BlocConsumer<SessionCubit, SessionState>(
         listener: (context, state) async {
           if (state != SessionState.needsLogin) return;
