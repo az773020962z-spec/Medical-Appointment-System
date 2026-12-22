@@ -1,11 +1,12 @@
 # خريطة مسارات الاتصال
 
-## المسارات المسجلة فعليًا · 23 مسارًا في بيئة اختبار BE-03
+## المسارات المسجلة فعليًا · 24 مسارًا في بيئة اختبار BE-04
 
 استُخرجت القائمة من php artisan route:list --json. يحتوي التصميم في API-Endpoints على مسارات مستقبلية أكثر من هذه القائمة؛ internal.php غير مسجل ولا توجد واجهة انتظار أو مزامنة تشغيلية بعد. لم تغير إعادة التنظيم أسماء المسارات أو طرقها. أزال WEB-02 مساري المعاينة.
 
 | الطريقة | المسار | الاسم | معالج الطلب | الحماية/الحالة |
 | --- | --- | --- | --- | --- |
+| POST | /api/v1/auth/change-password | — | Api\PatientSessionController@changePassword | CLOUD ومريض نشط ورمز patient وحدود الحساب والعنوان. [BE-04](../../06-api/Requests-Responses.md#be-04) |
 | POST | /api/v1/auth/register | — | Api\PatientRegistrationController | CLOUD فقط، patient-register، [العقد](../../06-api/Requests-Responses.md#be-02) |
 | POST | /api/v1/auth/login | — | Api\PatientSessionController@login | CLOUD؛ حد المحاولات |
 | POST | /api/v1/auth/logout | — | Api\PatientSessionController@logout | CLOUD؛ Bearer Sanctum وPATIENT نشط وقدرة patient |

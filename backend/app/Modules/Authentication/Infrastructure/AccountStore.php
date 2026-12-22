@@ -12,13 +12,28 @@ class AccountStore
     public function activePatient(string $phone): ?MedicalAccount
     {
         return MedicalAccount::where('phone', $phone)->where('account_type', 'PATIENT')
-            ->where('is_active', true)->first();
+            ->where('is_active', true)->lockForUpdate()->first();
     }
 
     public function lockActivePatient(string $id): ?MedicalAccount
     {
         return MedicalAccount::query()->whereKey($id)->where('account_type', 'PATIENT')
-            ->where('is_active', true)->lockForUpdate()->first(['id', 'full_name']);
+            ->where('is_active', true)->lockForUpdate()->first(['id', 'full_name', 'password']);
+    }
+
+    public function lockPatientToken(MedicalAccount $patient, int $tokenId): bool
+    {
+        $token = $patient->tokens()->whereKey($tokenId)->lockForUpdate()->first();
+        $minutes = config('sanctum.expiration');
+
+        return $token && $token->can('patient') && ! $token->expires_at?->isPast()
+            && (! $minutes || $token->created_at->gt(now()->subMinutes($minutes)));
+    }
+
+    public function replacePasswordAndRevokeTokens(MedicalAccount $patient, string $hash): void
+    {
+        DB::table('users')->where('id', $patient->getKey())->update(['password' => $hash]);
+        $patient->tokens()->delete();
     }
 
     public function renamePatient(MedicalAccount $patient, string $name): void

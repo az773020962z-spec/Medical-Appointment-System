@@ -1,5 +1,9 @@
 # Development Progress
 
+## BE-04 · 2026-12-23 · feat/phase01-be04-change-password
+
+نُفذ [تغيير كلمة المرور](../06-api/Requests-Responses.md#be-04) وإلغاء الجلسات والتدقيق واختبار التزامن. أكد المالك توافق Flutter المبدئي مع BE-02 وBE-03. أرسلنا عقد FL-04. #11 جاهز للمراجعة عند 073e850. لا يعادل توافق العقد مراجعة الكود. PHASE-01 مفتوحة. [النتائج](../10-testing/Test-Results.md).
+
 ## BE-03 · 22 ديسمبر 2026 · PHASE-01
 
 نُشر [BE-02 في #12](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/12) بالمرجع 8659b9d91f7e7464bcb6d89ed0ca57cfaf1b44d1، ونجحت [فحوص GitHub الثلاثة](https://github.com/az773020962z-spec/Medical-Appointment-System/actions/runs/51119459611). يبقى الطلب مسودة لحين تسوية #10 ومراجعة الفرق مجددًا مقابل main. أُرسل [تسليم FL-02](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/12#issuecomment-7960248006) لمطور Flutter. تسليم العقد لا يثبت قبول واجهة الهاتف.

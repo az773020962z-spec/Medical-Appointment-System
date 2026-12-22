@@ -1,5 +1,13 @@
 # Test Results
 
+## BE-04 · 2026-12-23
+
+فرع feat/phase01-be04-change-password فوق b682fa9. نجح php vendor/bin/phpunit على SQLite في الذاكرة مع 49 اختبارًا و649 تحققًا شملت حدود UTF-8 والكلمة الحالية والجلسات والتدقيق والتراجع وفصل الحسابات والحدود الزمنية. نجح python deployment/scripts/check_architecture.py.
+
+في MariaDB مؤقتة على 34177 تحققت هوية medical_setup_test_cloud وCLOUD. نجح setup وaudit مع 122 تعريفًا وأربعة ترحيلات. في عمليتين مستقلتين رُصد انتظار دخول بالكلمة القديمة لقفل users. نجح التغيير 200، ورُفض الدخول المنتظر والقديم والرمز السابق بـ401. بقي صفر رمز قبل نجاح الدخول بالجديدة، وحدث تدقيق واحد. أُوقف المختبر.
+
+في نسخة مؤقتة فقط مع إعدادات واختبارات #9 ونقل شرط expiresAt إلى إصدار الرمز داخل المعاملة، نجح PatientLoginTest وPatientPasswordTest مع 13 اختبارًا و133 تحققًا. يلزم إعادة الاختبار بعد التكامل الفعلي. لم يُختبر FL-04 على هاتف.
+
 ## BE-03 · 2026-12-22 · PHASE-01
 
 فرع feat/phase01-be03-patient-profile من 8659b9d. بيانات اصطناعية على Windows وPHP 8.2.12 وPHPUnit 11.5.58. [العقد](../06-api/Requests-Responses.md#be-03) و[الحالات](Test-Cases.md).

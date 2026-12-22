@@ -1,5 +1,9 @@
 # نقطة استئناف العمل
 
+## BE-04 · 2026-12-23 · feat/phase01-be04-change-password
+
+قبل الدمج سوِّ #10 ثم #12 ثم #13. عند إدخال #9 مرّر expiresAt في PatientLoginService داخل قفل الدخول، ولا تُعد إصدار الرمز إلى المتحكم. أعد اختبارات النسخة المشتركة وتحقق من تأكيد FL-04 والمراجعة المستقلة وموافقة المالك. استكمل صلاحيات الموظف والبيانات الأساسية بالتوازي. [النتائج](../10-testing/Test-Results.md).
+
 ## BE-03 · 22 ديسمبر 2026 · انتظار المراجعة
 
 فرع feat/phase01-be03-patient-profile مبني على 8659b9d من [#12](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/12). راجع [العقد](../06-api/Requests-Responses.md#be-03) و[نتائج الاختبار](../10-testing/Test-Results.md) و[التقدم](Development-Progress.md). تحقق من الفرق الخاص بالبطاقة عبر `git diff 8659b9d...HEAD` على الفرع. لا تخلط تعديلات مساحة الفريق الأصلية بهذه الدفعة.
