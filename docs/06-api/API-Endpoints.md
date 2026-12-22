@@ -1,12 +1,12 @@
 # API Endpoints
 
-**دليل تصميم.** يضم فرع BE-02 على CLOUD مسارات register وlogin وme وlogout تحت /api/v1/auth. راجع [العقد](Patient-Login.md) و[الجرد الفعلي](../09-development-guide/maps/api-map.md). لا تستدعِ بقية العناوين اعتمادًا على هذا الجدول وحده.
+**دليل تصميم.** يضم فرع BE-03 على CLOUD مسارات register وlogin وme وlogout وprofile تحت /api/v1/auth. راجع [العقد](Patient-Login.md) و[الجرد الفعلي](../09-development-guide/maps/api-map.md). لا تستدعِ بقية العناوين اعتمادًا على هذا الجدول وحده.
 
 Status: Draft
 
 ## Purpose
 
-اعتمد صاحب المشروع تصميم REST API في محادثة المراجعة المالية. الأسماء التالية من التصميم والخطة. نُفّذت مسارات جلسة المريض login وme وlogout في خادم السحابة. راجع حالة BE-02 في سجل التقدم. بقية القائمة مرجع للتصميم.
+اعتمد صاحب المشروع تصميم REST API في محادثة المراجعة المالية. الأسماء التالية من التصميم والخطة. نُفّذت مسارات جلسة المريض login وme وlogout في خادم السحابة. راجع حالة BE-02 وBE-03 في سجل التقدم. بقية القائمة مرجع للتصميم.
 
 ## Content
 
@@ -23,8 +23,8 @@ Status: Draft
 | POST | `/auth/register` | [إنشاء حساب برقم محمول يمني عبر CLOUD](Requests-Responses.md#be-02) · عقد BE-02 |
 | POST | `/auth/login` | تسجيل الدخول |
 | POST | `/auth/logout` | تسجيل الخروج |
-| GET | `/auth/me` | جلب بيانات الحساب |
-| PATCH | `/auth/profile` | تعديل الملف الشخصي |
+| GET | `/auth/me` | [القراءة الحالية](Patient-Login.md) · [خيار الهاتف للقراءة](Requests-Responses.md#be-03) |
+| PATCH | `/auth/profile` | [تعديل الاسم فقط · BE-03](Requests-Responses.md#be-03) |
 | POST | `/auth/change-password` | تغيير كلمة المرور |
 
 ### MOD-02 — المرضى والمستفيدون

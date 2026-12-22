@@ -1,5 +1,13 @@
 # Development Progress
 
+## BE-03 · 22 ديسمبر 2026 · PHASE-01
+
+نُشر [BE-02 في #12](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/12) بالمرجع 8659b9d91f7e7464bcb6d89ed0ca57cfaf1b44d1، ونجحت [فحوص GitHub الثلاثة](https://github.com/az773020962z-spec/Medical-Appointment-System/actions/runs/51119459611). يبقى الطلب مسودة لحين تسوية #10 ومراجعة الفرق مجددًا مقابل main. أُرسل [تسليم FL-02](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/12#issuecomment-7960248006) لمطور Flutter. تسليم العقد لا يثبت قبول واجهة الهاتف.
+
+اعتمد المالك [BE-03](../06-api/Requests-Responses.md#be-03). نُفذت القراءة الاختيارية للهاتف وتحديث الاسم مع تدقيق ذري، ونجحت [اختبارات الخادم](../10-testing/Test-Results.md). أُرسل العقد لمطور Flutter، ويبقى تأكيد FL-03 والاختبار على الهاتف والمراجعة المستقلة والدمج. تغيير الهاتف مؤجل.
+
+يتولى المالك مؤقتًا مهام العضو الثالث دون مراجعة أعماله بنفسه. يراجع Flutter سياسة الجلسة #9 وتوافق التسجيل #12. ينتظر #10 مراجعًا مؤهلًا غير المؤلف. يراجع المالك FL-01 في #11 بصفته غير المؤلف. يتابع Flutter قبول FL-01 ثم FL-02 للتسجيل والدخول التلقائي وFL-03 لشاشة حسابي. يمكن تجهيز عقد BE-04 لتغيير كلمة المرور بالتوازي. لا إغلاق للمرحلة.
+
 ## BE-02 · 2026-12-22 · PHASE-01 مفتوحة
 
 نُفذ [تسجيل حساب المريض](../06-api/Requests-Responses.md#be-02) على CLOUD في فرع feat/phase01-be02-registration-integration فوق df294db باستخدام AccountStore::createPatient من #10. اعتمد المالك نتائج الاختبارات وأجاز نشر الفرع للمراجعة. أكّد المالك اتفاق Flutter. دمج #10 يسبق دمج BE-02 لمنع تكرار الكاتب. #9 مستقل عن الإنشاء. لا تغيير للمخطط أو عقد BE-01 أو المزامنة. [نتائج Laravel وMariaDB والعميل](../10-testing/Test-Results.md) و[نقطة الاستئناف](Codex-Handoff.md).
