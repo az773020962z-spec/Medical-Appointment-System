@@ -1,12 +1,12 @@
 # API Endpoints
 
-**دليل تصميم.** المنفذ ضمن /api/v1/auth هو POST login وGET me وPOST logout على السحابة. راجع [العقد](Patient-Login.md) و[الجرد الفعلي](../09-development-guide/maps/api-map.md). لا تستدعِ بقية العناوين اعتمادًا على هذا الجدول وحده.
+**دليل تصميم.** يضم فرع BE-02 على CLOUD مسارات register وlogin وme وlogout تحت /api/v1/auth. راجع [العقد](Patient-Login.md) و[الجرد الفعلي](../09-development-guide/maps/api-map.md). لا تستدعِ بقية العناوين اعتمادًا على هذا الجدول وحده.
 
 Status: Draft
 
 ## Purpose
 
-اعتمد صاحب المشروع تصميم REST API في محادثة المراجعة المالية. الأسماء التالية من التصميم والخطة. نُفّذت مسارات جلسة المريض login وme وlogout في خادم السحابة. بقية القائمة مرجع للتصميم.
+اعتمد صاحب المشروع تصميم REST API في محادثة المراجعة المالية. الأسماء التالية من التصميم والخطة. نُفّذت مسارات جلسة المريض login وme وlogout في خادم السحابة. راجع حالة BE-02 في سجل التقدم. بقية القائمة مرجع للتصميم.
 
 ## Content
 
@@ -20,7 +20,7 @@ Status: Draft
 
 | الطريقة | المسار بعد /api/v1 | الغرض |
 | --- | --- | --- |
-| POST | `/auth/register` | إنشاء حساب مريض |
+| POST | `/auth/register` | [إنشاء حساب برقم محمول يمني عبر CLOUD](Requests-Responses.md#be-02) · عقد BE-02 |
 | POST | `/auth/login` | تسجيل الدخول |
 | POST | `/auth/logout` | تسجيل الخروج |
 | GET | `/auth/me` | جلب بيانات الحساب |

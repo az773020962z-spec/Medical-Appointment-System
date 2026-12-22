@@ -7,7 +7,8 @@
 | العمل | المسار الحالي تحت app/ |
 | --- | --- |
 | إدارة/تهيئة الموظف | Application/StaffAdministration.php |
-| حساب الموظف والأدوار | Modules/Authentication/Infrastructure/AccountStore.php |
+| تسجيل المريض | Http/Controllers/Api/PatientRegistrationController.php وModules/Authentication/Application/PatientRegistrationService.php |
+| كتابة الحسابات والأدوار | Modules/Authentication/Infrastructure/AccountStore.php |
 | صلاحية الحساب | Modules/Authentication/Infrastructure/AuthorizationService.php |
 | التحقق من كلمة مرور المريض | Modules/Authentication/Application/PatientLoginService.php |
 | الموظف والمركز | Modules/MasterData/Infrastructure/EmployeeDirectory.php |
