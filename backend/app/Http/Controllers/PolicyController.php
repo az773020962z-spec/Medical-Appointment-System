@@ -39,7 +39,7 @@ final class PolicyController extends Controller
         ]);
         $this->workflow->submit($user, $data);
 
-        return to_route('staff.reviews')->with('status', 'أُرسل للمراجعة المستقلة. لم يُنشر بعد.');
+        return to_route('staff.reviews')->with('policy_status', 'أُرسل للمراجعة المستقلة. لم يُنشر بعد.');
     }
 
     public function publish(Request $request, string $id)
@@ -50,6 +50,6 @@ final class PolicyController extends Controller
         $request->validate(['confirm' => 'accepted']);
         $this->workflow->approveAndPublish($user, $id);
 
-        return to_route('staff.reviews')->with('status', 'اعتُمد الإصدار ونُشر للسريان في موعده.');
+        return to_route('staff.reviews')->with('policy_status', 'اعتُمد الإصدار ونُشر للسريان في موعده.');
     }
 }

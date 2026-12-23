@@ -69,22 +69,26 @@ class StaffManagementTest extends TestCase
             version_number INTEGER, effective_from TEXT, effective_to TEXT, is_locked INTEGER DEFAULT 0, configuration TEXT)');
         foreach (['a', 'b', 'global'] as $key) {
             DB::table('policies')->insert(['id' => $key, 'name' => 'Policy-'.$key]);
-            DB::table('policy_versions')->insert(['id' => $key, 'policy_id' => $key, 'scope_id' => $key,
+            DB::table('policy_versions')->insert(['id' => $key, 'policy_id' => $key, 'scope_id' => $key === 'global' ? null : $key,
                 'scope_type' => $key === 'global' ? 'SYSTEM' : 'CENTER', 'configuration' => 'private-config',
                 'version_number' => 1, 'effective_from' => '2026-01-01 00:00:00', 'is_locked' => $key === 'global']);
         }
+        // Ignore malformed legacy imports even if the V1 check is absent in SQLite.
+        DB::table('policies')->insert(['id' => 'invalid', 'name' => 'Malformed']);
+        DB::table('policy_versions')->insert(['id' => 'invalid', 'policy_id' => 'invalid', 'scope_type' => 'SYSTEM',
+            'scope_id' => 'a', 'version_number' => 1, 'effective_from' => '2026-01-01 00:00:00']);
         $url = '/staff/policies';
         $this->get($url)->assertForbidden();
         $this->actingAs(MedicalAccount::findOrFail('b'), 'staff')->get($url)->assertForbidden();
         $this->actingAs(MedicalAccount::findOrFail('a'), 'staff')->get($url.'?center_id=b')
-            ->assertOk()->assertSee('Policy-a')->assertDontSee('Policy-b')->assertSee('Policy-global')
+            ->assertOk()->assertSee('Policy-a')->assertDontSee('Policy-b')->assertSee('Policy-global')->assertDontSee('Malformed')
             ->assertDontSee('private-config')->assertHeaderContains('Cache-Control', 'no-store');
         $this->get($url.'?policy=b&from=2026-01-01')->assertNotFound();
         $this->get($url.'?policy=a&from=2026-01-01')->assertSee('تتداخل الفترة');
         $this->get($url.'?policy=global&from=2026-01-01')->assertSee('سياسة النظام مقفلة');
         $this->get($url.'?policy=a&from=2025-01-01&to=2026-01-01')->assertSee('لم يظهر تداخل');
         $this->get($url.'?policy=a&from=2026-01-01&to=2025-01-01')->assertSessionHasErrors('to');
-        $this->assertDatabaseCount('policy_versions', 3);
+        $this->assertDatabaseCount('policy_versions', 4);
         DB::table('medical_centers')->where('id', 'a')->update(['is_active' => false]);
         $this->get($url)->assertForbidden();
     }

@@ -12,7 +12,7 @@
 <header>الإعدادات / إدارة السياسات</header>
 <h1>السياسات والإصدارات</h1>
 <p>كل تعديل إصدار مستقل. لا تتغير الالتزامات السابقة. يسري النطاق الأخص ما لم يقفله نطاق أعلى.</p>
-@if(session('status'))<p role="status">{{ session('status') }}</p>@endif
+@if(session('policy_status'))<p role="status">{{ session('policy_status') }}</p>@endif
 @if($errors->any())<p role="alert">{{ $errors->first('period') ?: 'راجع السياسة والنطاق والفترة وتأكيد الاعتماد.' }}</p>@endif
 <div class="workspace">
 <section>

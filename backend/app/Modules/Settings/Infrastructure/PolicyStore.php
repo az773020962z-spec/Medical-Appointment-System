@@ -10,7 +10,7 @@ final class PolicyStore
     {
         return DB::table('policy_versions')->where('policy_id', $policy)
             ->where(function ($scope) use ($center) {
-                $scope->where('scope_type', 'SYSTEM')
+                $scope->where('scope_type', 'SYSTEM')->whereNull('scope_id')
                     ->orWhere(fn ($q) => $q->where('scope_type', 'CENTER')->where('scope_id', $center));
             })
             ->where(fn ($q) => $q->whereNull('effective_to')->orWhere('effective_to', '>', $from))
@@ -21,7 +21,7 @@ final class PolicyStore
     public function availablePolicies(string $center)
     {
         return DB::table('policies as p')->join('policy_versions as v', 'p.id', '=', 'v.policy_id')
-            ->where(fn ($q) => $q->where('v.scope_type', 'SYSTEM')
+            ->where(fn ($q) => $q->where('v.scope_type', 'SYSTEM')->whereNull('v.scope_id')
                 ->orWhere(fn ($q) => $q->where('v.scope_type', 'CENTER')->where('v.scope_id', $center)))
             ->distinct()->orderBy('p.name')->pluck('p.name', 'p.id');
     }
