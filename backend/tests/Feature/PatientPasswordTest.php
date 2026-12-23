@@ -98,18 +98,42 @@ class PatientPasswordTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 
+    public function test_blank_rejection_preserves_hash_and_sessions(): void
+    {
+        $hash = $this->user->fresh()->password;
+        $other = $this->user->createToken('other', ['patient'])->plainTextToken;
+        foreach ([' ', "\t", "\u{00a0}"] as $space) {
+            $this->sendChange($this->payload(str_repeat($space, 15)))
+                ->assertUnprocessable()->assertJsonValidationErrors('password');
+        }
+        $this->assertSame($hash, $this->user->fresh()->password);
+        $this->assertDatabaseCount('audit_logs', 0);
+        foreach ([$this->token, $other] as $token) {
+            Auth::forgetGuards();
+            $this->withToken($token)->getJson(self::ME)->assertOk();
+        }
+    }
+
+    private function assertLogin(string $password): void
+    {
+        $this->postJson('/api/v1/auth/login', ['phone' => $this->user->phone, 'password' => $password])->assertOk();
+    }
+
     public function test_utf8_limits_are_independent(): void
     {
         foreach ([str_repeat('م', 14), str_repeat('م', 36).'a', str_repeat('a', 73), self::NEXT."\0"] as $bad) {
             $this->sendChange($this->payload($bad))->assertUnprocessable()->assertJsonValidationErrors('password');
         }
         $this->sendChange($this->payload(str_repeat('م', 36)))->assertOk();
+        $this->assertLogin(str_repeat('م', 36));
     }
 
     public function test_fifteen_characters_and_legacy_current_are_accepted(): void
     {
         DB::table('users')->where('id', $this->user->id)->update(['password' => Hash::make('legacy')]);
+        $this->assertLogin('legacy');
         $this->sendChange(['current_password' => 'legacy'] + $this->payload(str_repeat('م', 15)))->assertOk();
+        $this->assertLogin(str_repeat('م', 15));
     }
 
     public function test_scope_and_token_checks(): void

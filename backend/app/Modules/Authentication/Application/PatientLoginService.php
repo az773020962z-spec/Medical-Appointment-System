@@ -22,9 +22,11 @@ class PatientLoginService
                 }
 
                 $timer->returnEarly();
+                $development = app()->environment('cloud') && config('auth.patient_development') === true;
+                $expiresAt = app()->environment('testing') || $development ? now()->addSeconds(86400) : null;
 
                 return [
-                    'token' => $account->createToken('patient-mobile', ['patient'])->plainTextToken,
+                    'token' => $account->createToken('patient-mobile', ['patient'], $expiresAt)->plainTextToken,
                     'user' => $account->only(['id', 'full_name']),
                 ];
             });

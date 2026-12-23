@@ -95,7 +95,17 @@ final class PatientRegistrationTest extends TestCase
         }
         foreach ([str_repeat('م', 15), str_repeat('م', 36), str_repeat('x', 72)] as $i => $password) {
             $this->postJson(self::URL, $this->data('+96770000000'.$i, $password))->assertCreated();
+            $this->postJson('/api/v1/auth/login', ['phone' => '+96770000000'.$i, 'password' => $password])->assertOk();
         }
+    }
+
+    public function test_blank_passwords_are_not_registerable(): void
+    {
+        foreach ([' ', "\t", "\u{00a0}"] as $space) {
+            $this->postJson(self::URL, $this->data(password: str_repeat($space, 15)))
+                ->assertUnprocessable()->assertJsonValidationErrors('password');
+        }
+        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_confirmation_must_match_exactly(): void

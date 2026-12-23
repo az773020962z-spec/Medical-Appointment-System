@@ -145,7 +145,8 @@ class PatientSessionController extends Controller
         if (! isset($errors['current_password']) && mb_strlen($data['current_password']) > 255) {
             $errors['current_password'] = ['كلمة المرور الحالية غير صالحة.'];
         }
-        if (! isset($errors['password']) && (mb_strlen($data['password'], 'UTF-8') < 15 || strlen($data['password']) > 72)) {
+        if (! isset($errors['password']) && (! preg_match('/\S/u', $data['password'])
+            || mb_strlen($data['password'], 'UTF-8') < 15 || strlen($data['password']) > 72)) {
             $errors['password'] = ['استخدم 15 محرفًا على الأقل و72 بايتًا على الأكثر.'];
         }
         if (($data['password'] ?? null) !== ($data['password_confirmation'] ?? null)) {
