@@ -26,3 +26,9 @@ Route::controller(\App\Http\Controllers\CenterCatalogController::class)->prefix(
     Route::post('/departments', 'department')->name('staff.catalog.department');
     Route::post('/rooms', 'room')->name('staff.catalog.room');
 });
+
+Route::controller(\App\Http\Controllers\PolicyController::class)->prefix('staff/policies/reviews')->group(function () {
+    Route::get('/', 'index')->name('staff.reviews');
+    Route::post('/', 'submit')->name('staff.reviews.submit');
+    Route::post('/{id}/publish', 'publish')->whereUuid('id')->name('staff.reviews.publish');
+});

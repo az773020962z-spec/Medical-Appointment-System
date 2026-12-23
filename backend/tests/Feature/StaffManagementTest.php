@@ -66,21 +66,94 @@ class StaffManagementTest extends TestCase
     {
         DB::statement('CREATE TABLE policies (id TEXT, name TEXT)');
         DB::statement('CREATE TABLE policy_versions (id TEXT, policy_id TEXT, scope_id TEXT, scope_type TEXT,
-            version_number INTEGER, effective_from TEXT, effective_to TEXT, configuration TEXT)');
+            version_number INTEGER, effective_from TEXT, effective_to TEXT, is_locked INTEGER DEFAULT 0, configuration TEXT)');
         foreach (['a', 'b', 'global'] as $key) {
             DB::table('policies')->insert(['id' => $key, 'name' => 'Policy-'.$key]);
-            DB::table('policy_versions')->insert(['id' => $key, 'policy_id' => $key, 'scope_id' => $key,
+            DB::table('policy_versions')->insert(['id' => $key, 'policy_id' => $key, 'scope_id' => $key === 'global' ? null : $key,
                 'scope_type' => $key === 'global' ? 'SYSTEM' : 'CENTER', 'configuration' => 'private-config',
-                'version_number' => 1, 'effective_from' => '2026-01-01']);
+                'version_number' => 1, 'effective_from' => '2026-01-01 00:00:00', 'is_locked' => $key === 'global']);
         }
+        // Ignore malformed legacy imports even if the V1 check is absent in SQLite.
+        DB::table('policies')->insert(['id' => 'invalid', 'name' => 'Malformed']);
+        DB::table('policy_versions')->insert(['id' => 'invalid', 'policy_id' => 'invalid', 'scope_type' => 'SYSTEM',
+            'scope_id' => 'a', 'version_number' => 1, 'effective_from' => '2026-01-01 00:00:00']);
         $url = '/staff/policies';
         $this->get($url)->assertForbidden();
         $this->actingAs(MedicalAccount::findOrFail('b'), 'staff')->get($url)->assertForbidden();
         $this->actingAs(MedicalAccount::findOrFail('a'), 'staff')->get($url.'?center_id=b')
-            ->assertOk()->assertSee('Policy-a')->assertDontSee('Policy-b')->assertDontSee('Policy-global')
+            ->assertOk()->assertSee('Policy-a')->assertDontSee('Policy-b')->assertSee('Policy-global')->assertDontSee('Malformed')
             ->assertDontSee('private-config')->assertHeaderContains('Cache-Control', 'no-store');
+        $this->get($url.'?policy=b&from=2026-01-01')->assertNotFound();
+        $this->get($url.'?policy=a&from=2026-01-01')->assertSee('تتداخل الفترة');
+        $this->get($url.'?policy=global&from=2026-01-01')->assertSee('سياسة النظام مقفلة');
+        $this->get($url.'?policy=a&from=2025-01-01&to=2026-01-01')->assertSee('لم يظهر تداخل');
+        $this->get($url.'?policy=a&from=2026-01-01&to=2025-01-01')->assertSessionHasErrors('to');
+        $this->assertDatabaseCount('policy_versions', 4);
         DB::table('medical_centers')->where('id', 'a')->update(['is_active' => false]);
         $this->get($url)->assertForbidden();
+    }
+
+    public function test_policy_review_checks_actor_period_scope_lock_and_immutable_history(): void
+    {
+        config(['server.role' => 'CLOUD']);
+        $this->seed(StaffAccessSeeder::class);
+        $this->travelTo(now()->startOfDay());
+        DB::statement('CREATE TABLE policies (id TEXT PRIMARY KEY, policy_key TEXT UNIQUE, name TEXT)');
+        DB::statement('CREATE TABLE policy_versions (id TEXT PRIMARY KEY, policy_id TEXT, scope_type TEXT, scope_id TEXT,
+            version_number INTEGER, is_locked INTEGER, effective_from TEXT, effective_to TEXT, configuration TEXT, approved_by TEXT)');
+        (require database_path('migrations/phase01/2026_12_23_000002_policy_reviews.php'))->up();
+        DB::table('users')->update(['account_type' => 'STAFF']);
+        $author = MedicalAccount::findOrFail('a');
+        $reviewer = MedicalAccount::findOrFail('b');
+        $url = '/staff/policies/reviews';
+        $this->actingAs($author, 'staff')->get($url)->assertForbidden();
+        $role = DB::table('roles')->where('name', 'central_admin')->value('id');
+        foreach (['a', 'b'] as $user) {
+            DB::table('user_roles')->insert(['role_id' => $role, 'user_id' => $user]);
+        }
+        $this->get($url)->assertOk()->assertSee('payment_minutes');
+        $this->post($url, ['staff_totp_actor' => 'a'])->assertForbidden();
+        config(['server.role' => 'LOCAL']);
+        $this->get($url)->assertForbidden();
+        config(['server.role' => 'CLOUD']);
+        $this->withoutMiddleware(\App\Http\Middleware\StaffSecurityGate::class);
+        $this->app['router']->pushMiddlewareToGroup('web', PolicyTestProof::class);
+        $system = ['policy_key' => 'payment_minutes', 'scope_type' => 'SYSTEM', 'locked' => 1,
+            'from' => now()->addDay()->toDateString(), 'to' => now()->addDays(3)->toDateString()];
+        $this->post($url, array_replace($system, ['to' => $system['from']]))->assertSessionHasErrors('to');
+        $this->post($url, $system + ['amount' => 999])->assertRedirect();
+        $first = DB::table('policy_reviews')->first();
+        $this->assertSame(5, $first->amount);
+        $publish = $url.'/'.$first->id.'/publish';
+        $this->post($publish, ['confirm' => 1])->assertForbidden();
+        $this->actingAs($reviewer, 'staff')->get($url)->assertOk()->assertSee($publish);
+        $this->post($publish)->assertSessionHasErrors('confirm');
+        $this->post($publish, ['confirm' => 1])->assertRedirect();
+        $this->post($publish, ['confirm' => 1])->assertConflict();
+        $this->assertDatabaseHas('policy_versions', ['version_number' => 1, 'approved_by' => 'b']);
+        $center = (string) \Illuminate\Support\Str::uuid();
+        DB::table('medical_centers')->insert(['id' => $center, 'is_active' => true]);
+        $child = array_replace($system, ['scope_type' => 'CENTER', 'scope_id' => $center]);
+        foreach ([$child, $system] as $data) {
+            $this->actingAs($author, 'staff')->post($url, $data)->assertRedirect();
+            $draft = DB::table('policy_reviews')->whereNull('published_version_id')->where('scope_type', $data['scope_type'])->value('id');
+            $this->actingAs($reviewer, 'staff')->post($url.'/'.$draft.'/publish', ['confirm' => 1])->assertSessionHasErrors('period');
+        }
+        $this->assertDatabaseCount('policy_versions', 1);
+        $next = array_replace($system, ['from' => $system['to'], 'to' => now()->addDays(4)->toDateString()]);
+        $this->actingAs($author, 'staff')->post($url, $next)->assertRedirect();
+        $last = DB::table('policy_reviews')->where('effective_from', $next['from'].' 00:00:00')->value('id');
+        $this->actingAs($reviewer, 'staff')->post($url.'/'.$last.'/publish', ['confirm' => 1])->assertRedirect();
+        $this->assertDatabaseHas('policy_versions', ['version_number' => 2, 'approved_by' => 'b']);
+        $this->assertDatabaseCount('policy_versions', 2);
+        $this->assertDatabaseCount('audit_logs', 6);
+        $path = app(\App\Modules\MasterData\Infrastructure\CatalogStore::class)->policyPath('CENTER', $center);
+        $store = app(\App\Modules\Settings\Infrastructure\PolicyStore::class);
+        $this->assertNull($store->effective('payment_minutes', $path, now()->toDateTimeString()));
+        $this->assertSame(1, $store->effective('payment_minutes', $path, $first->effective_from)->version_number);
+        $this->assertSame(2, $store->effective('payment_minutes', $path, $first->effective_to)->version_number);
+        $this->assertNull($store->effective('payment_minutes', $path, $next['to'].' 00:00:00'));
+        $this->get($url)->assertOk()->assertSee('مجدول');
     }
 
     private function assertManagementDenied(): void
@@ -120,5 +193,15 @@ class StaffManagementTest extends TestCase
         $this->actingAs($manager, 'staff')->patch('/staff/employees/'.$employee->id.'/role', ['role'=>'staff'])->assertRedirect();
         $this->actingAs($user, 'staff')->get('/staff/technical/errors')->assertForbidden();
         $this->assertDatabaseCount('audit_logs', 3);
+    }
+}
+
+class PolicyTestProof
+{
+    public function handle($request, $next)
+    {
+        $request->attributes->set('staff_totp_actor', $request->user('staff')->id);
+
+        return $next($request);
     }
 }
