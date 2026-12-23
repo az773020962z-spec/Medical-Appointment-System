@@ -5,13 +5,20 @@
 <title>{{ $title }}</title>
 <link rel="stylesheet" href="{{ asset('css/central-data.css') }}">
 </head>
-<body><main>
+<body>
+<aside><strong>الإدارة المركزية</strong>
+<a href="{{ route('staff.home') }}">لوحة الموظفين</a>
+@foreach($sections as $key => $label)
+<a href="{{ route('central.index', $key) }}" @if($key === $section) aria-current="page" @endif>{{ $label[1] }}</a>
+@endforeach
+</aside><main>
 <nav><a href="{{ route('staff.home') }}">لوحة الموظفين</a> / إدارة مركزية</nav>
 <h1>{{ $title }}</h1>
 @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
 @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
 @php($field = ['methods'=>'name', 'accounts'=>'account_name', 'references'=>'label'][$section])
-<form method="post" action="{{ route('central.store', $section) }}">
+<div class="workspace">
+<form class="create" method="post" action="{{ route('central.store', $section) }}">
 @csrf
 <h2>إضافة سجل</h2>
 <label>الاسم<input name="{{ $field }}" maxlength="{{ $section === 'methods' ? 100 : 150 }}" required></label>
@@ -27,9 +34,10 @@
 <label>الفئة<input name="category" maxlength="50" required></label>
 <label>الرمز<input name="code" maxlength="50" required></label>
 @endif
+<label>رمز تطبيق المصادقة<input name="otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required></label>
 <button>إضافة</button>
 </form>
-<h2>السجلات</h2>
+<section><h2>السجلات</h2>
 @forelse($records as $row)
 <form method="post" action="{{ route('central.update', [$section, $row->id]) }}">
 @csrf @method('PATCH')
@@ -40,9 +48,10 @@
 </strong>
 <label>الاسم<input name="{{ $field }}" value="{{ $row->$field }}" required></label>
 <label>الحالة<select name="is_active"><option value="1" @selected($row->is_active)>نشط</option><option value="0" @selected(!$row->is_active)>معطّل</option></select></label>
+<label>رمز تطبيق المصادقة<input name="otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required></label>
 <button>حفظ</button>
 </form>
 @empty<p>لا توجد سجلات.</p>@endforelse
 @if($records->previousPageUrl())<a href="{{ $records->previousPageUrl() }}">السابق</a>@endif
 @if($records->nextPageUrl())<a href="{{ $records->nextPageUrl() }}">التالي</a>@endif
-</main></body></html>
+</section></div></main></body></html>

@@ -23,7 +23,10 @@ final class CentralData
 
     public function allowed(?MedicalAccount $actor, string $section): bool
     {
-        return isset(self::SECTIONS[$section]) && $actor?->hasPermission(self::SECTIONS[$section][0])
+        return config('server.role') === 'CLOUD' && isset(self::SECTIONS[$section])
+            && $actor?->account_type === 'STAFF' && $actor->is_active
+            && app(\App\Modules\Authentication\Infrastructure\AuthorizationService::class)->hasPermission(
+                $actor->getConnection(), $actor->id, self::SECTIONS[$section][0], 'central_admin')
             && $this->employees->activeCenter($actor->id) !== null;
     }
 

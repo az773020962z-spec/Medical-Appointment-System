@@ -18,6 +18,7 @@ final class CentralDataController extends Controller
     {
         return response()->view('admin.central-data', [
             ...$this->data->listing($request->user('staff'), $section),
+            'sections' => array_filter(CentralData::SECTIONS, fn ($key) => $this->data->allowed($request->user('staff'), $key), ARRAY_FILTER_USE_KEY),
             'section' => $section, 'title' => CentralData::SECTIONS[$section][1],
         ])->header('Cache-Control', 'no-store');
     }
@@ -36,6 +37,7 @@ final class CentralDataController extends Controller
     {
         $actor = $request->user('staff');
         abort_unless($this->data->allowed($actor, $section), 403);
+        abort_unless($request->attributes->get('staff_totp_actor') === $actor->id, 403);
         $name = match ($section) {
             'methods' => 'name', 'accounts' => 'account_name', 'references' => 'label',
         };
@@ -50,7 +52,7 @@ final class CentralDataController extends Controller
                 'references' => ['category' => 'required|string|max:50', 'code' => 'required|string|max:50'],
             };
         }
-        $input = $request->except(['_token', '_method']);
+        $input = $request->except(['_token', '_method', 'otp']);
         if (array_diff_key($input, $rules)) {
             return back()->withErrors(['record' => 'لا يمكن تعديل هوية السجل.']);
         }

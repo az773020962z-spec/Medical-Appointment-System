@@ -8,3 +8,18 @@ input, select, button { min-width:0; font:inherit; border:1px solid #aec3cd; pad
 button { background:#086b68; color:white; cursor:pointer }
 strong { align-self:center; overflow-wrap:anywhere }
 [role=alert] { color:#9d2531 }
+body { display:grid; grid-template-columns:14rem minmax(0,1fr); min-height:100vh }
+aside { background:#101c2e; color:white; padding:2rem 1rem }
+aside a { display:block; padding:.8rem; color:#cbd5e1; text-decoration:none; margin-top:.5rem }
+aside a[aria-current], aside a:hover { color:#71ecdc; background:#163441; border-radius:.6rem }
+main { margin:0 auto; width:90%; padding:2rem 0 }
+.workspace { display:grid; grid-template-columns:minmax(0,1fr) 19rem; gap:1.25rem; align-items:start }
+.create { grid-column:2; grid-row:1 }
+section { grid-column:1; grid-row:1; min-width:0 }
+.create label,.create button { width:100%; flex-basis:100% }
+[role=status] { padding:.75rem; color:#126244; background:#dcfce7 }
+@media(max-width:960px) {
+ body,.workspace { display:block }
+ aside { padding:1rem }
+ aside a { display:inline-block }
+}

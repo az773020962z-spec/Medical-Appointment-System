@@ -1,5 +1,9 @@
 # Permissions
 
+### PHASE-01 · #16
+
+على CLOUD فقط يربط StaffAccessSeeder دور central_admin صراحةً بـ payment_methods.manage وcollection_accounts.manage وreference_values.manage. لا يُسنَد الدور لمستخدم تلقائيًا. يلزم موظف نشط ومركز فعّال وصلاحية القسم من هذا الدور. الكتابة تتطلب إثبات TOTP لنفس الفاعل من #18. لا يقبل الطلب إثباتًا من حقول النموذج. لا كتابة محلية ولا دليل بعد على المزامنة.
+
 ## PHASE-01 · feat/phase01-central-master-data
 
 مسارات GET وPOST ثم PATCH /{id} تحت /staff/master-data/ لأقسام methods وaccounts وreferences. الصلاحيات بالترتيب payment_methods.manage وcollection_accounts.manage وreference_values.manage مع توظيف ومركز فعالين. لا منح تلقائي. الهوية ثابتة والتعديل للاسم والحالة فقط دون حذف. يلزم تحديد الدور المركزي وخادم الكتابة قبل التفعيل.
