@@ -95,6 +95,8 @@ class StaffSecurityTest extends TestCase
     {
         $key = $this->trust();
         config(['server.role' => 'LOCAL']);
+        $this->get('/staff/login')->assertOk()->assertDontSee('id="loginForm"', false)
+            ->assertDontSee('staff-login.js')->assertSee('جهاز موثوق');
         $this->post('/staff/login', [])->assertForbidden();
         $this->withCookie('staff_device', $key)->post('/staff/pin', ['pin' => '012345'])->assertRedirect(route('staff.home'));
         $this->get('/staff/home')->assertOk()->assertSee('جلسة موظف مقيدة');
@@ -129,6 +131,24 @@ class StaffSecurityTest extends TestCase
         }
         $this->post('/staff/employees', ['otp' => $this->code()])->assertStatus(429);
         $this->assertDatabaseCount('staff_device_trust', 0);
+    }
+
+    public function test_invitation_is_spent_when_setup_begins_and_is_scoped_to_center(): void
+    {
+        DB::table('medical_centers')->insert(['id' => 'second', 'is_active' => 1]);
+        DB::table('employees')->where('user_id', 'actor')->update(['center_id' => 'second']);
+        try {
+            $this->security->invite('actor', 'target');
+            $this->fail('Cross-center recovery allowed');
+        } catch (HttpException $exception) {
+            $this->assertSame(403, $exception->getStatusCode());
+        }
+        DB::table('employees')->where('user_id', 'actor')->update(['center_id' => 'center']);
+        $invite = $this->security->invite('actor', 'target');
+        $this->security->begin('target', 'Demo-password-only', $invite, '');
+        $this->assertNull(DB::table('staff_factors')->value('invitation_hash'));
+        $this->expectException(HttpException::class);
+        $this->security->begin('target', 'Demo-password-only', $invite, '');
     }
 
     public function test_self_invitation_is_denied(): void

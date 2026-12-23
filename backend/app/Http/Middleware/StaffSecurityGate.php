@@ -34,10 +34,12 @@ final class StaffSecurityGate
             'staff.security.invite', 'central.store', 'central.update'], true) || str_starts_with($request->route()->uri(), 'staff/policies'))) {
             $actor = $request->user('staff');
             abort_unless(config('server.role') === 'CLOUD' && $actor?->is_active && $actor->account_type === 'STAFF', 403);
-            $code = $request->input('otp');
+            $code = $request->request->all()['otp'] ?? null;
             abort_unless(is_string($code) && preg_match('/^[0-9]{6}$/D', $code), 403);
             app(StaffSecurity::class)->verify($actor->id, $code);
+            $request->attributes->set('staff_totp_actor', $actor->id);
             $request->request->remove('otp');
+            $request->query->remove('otp');
         }
 
         return $next($request);

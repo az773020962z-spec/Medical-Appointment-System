@@ -29,6 +29,11 @@ final class StaffSecurityStore
         $this->revokeAll($id);
     }
 
+    public function consumeInvitation(string $id): void
+    {
+        DB::table('staff_factors')->where('user_id', $id)->update(['invitation_hash' => null]);
+    }
+
     public function enroll(string $id, string $encrypted, int $step): void
     {
         DB::table('staff_factors')->where('user_id', $id)->update([

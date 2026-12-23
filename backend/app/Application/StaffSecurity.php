@@ -39,6 +39,7 @@ final class StaffSecurity
         return DB::transaction(function () use ($actor, $target) {
             abort_unless($this->active($actor)->hasPermission('staff.factors.invite'), 403);
             $this->active($target);
+            abort_unless($this->employees->activeCenter($actor) === $this->employees->activeCenter($target), 403);
             $code = Str::random(48);
             $this->store->invite($target, $actor, hash('sha256', $code));
             $this->audit->record('staff.factor.invited', 'user', $target, [], $actor);
@@ -66,6 +67,7 @@ final class StaffSecurity
             } else {
                 abort_unless($factor->invited_by !== $id && $factor->invite_until > now()->timestamp
                     && hash_equals((string) $factor->invitation_hash, hash('sha256', $invitation)), 403);
+                $this->store->consumeInvitation($id);
             }
 
             return ['id' => $id, 'generation' => $factor->generation,

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أمان حساب الموظف</title></head>
+<title>أمان حساب الموظف</title><link rel="stylesheet" href="{{ asset('css/design-system.css') }}">
+<link rel="stylesheet" href="{{ asset('css/staff-security.css') }}"></head>
 <body><main>
 @if(!empty($restricted))
 <h1>جلسة موظف مقيدة</h1>
