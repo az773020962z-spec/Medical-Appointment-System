@@ -1,5 +1,9 @@
 # Staff Dashboard
 
+## PHASE-01 · feat/phase01-central-master-data
+
+مسارات GET وPOST ثم PATCH /{id} تحت /staff/master-data/ لأقسام methods وaccounts وreferences. الصلاحيات بالترتيب payment_methods.manage وcollection_accounts.manage وreference_values.manage مع توظيف ومركز فعالين. لا منح تلقائي. الهوية ثابتة والتعديل للاسم والحالة فقط دون حذف. يلزم تحديد الدور المركزي وخادم الكتابة قبل التفعيل.
+
 ## حالة التنفيذ في فرع صلاحيات الموظف
 
 تتيح /staff/employees اختيار أدوار متعددة عند الإنشاء والحفظ. تعرض /staff/policies سجل إصدارات نطاق المركز للمدير المخوّل فقط. تبقى كتابة STF-19 خارج هذه الدفعة.

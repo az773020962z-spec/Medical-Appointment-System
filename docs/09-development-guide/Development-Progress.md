@@ -1,5 +1,9 @@
 # Development Progress
 
+## PHASE-01 · feat/phase01-central-master-data
+
+مسارات GET وPOST ثم PATCH /{id} تحت /staff/master-data/ لأقسام methods وaccounts وreferences. الصلاحيات بالترتيب payment_methods.manage وcollection_accounts.manage وreference_values.manage مع توظيف ومركز فعالين. لا منح تلقائي. الهوية ثابتة والتعديل للاسم والحالة فقط دون حذف. يلزم تحديد الدور المركزي وخادم الكتابة قبل التفعيل.
+
 ## صلاحيات الموظفين · 2026-12-23
 
 تحقق عرض الإدارة حسب نطاق المركز وتعدد الأدوار وعرض سجل إصدارات المركز للقراءة فقط. نُفذ حفظ الأدوار المتعددة وتدقيقها. ما زالت البيانات العامة ونشر السياسات وFR-AUTH-02 مفتوحة. راجع [الاستئناف](Codex-Handoff.md).

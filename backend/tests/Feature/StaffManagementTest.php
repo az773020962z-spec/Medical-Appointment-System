@@ -83,6 +83,51 @@ class StaffManagementTest extends TestCase
         $this->get($url)->assertForbidden();
     }
 
+    public function test_central_permissions_are_separate_and_audit_excludes_account_numbers(): void
+    {
+        DB::statement('CREATE TABLE payment_methods (id TEXT PRIMARY KEY, name TEXT, method_type TEXT, provider_code TEXT, is_active INTEGER DEFAULT 1)');
+        DB::statement('CREATE TABLE collection_accounts (id TEXT PRIMARY KEY, account_name TEXT, account_number TEXT, payment_method_id TEXT, is_active INTEGER DEFAULT 1)');
+        DB::statement('CREATE TABLE reference_values (id TEXT PRIMARY KEY, category TEXT, code TEXT, label TEXT, is_active INTEGER DEFAULT 1, UNIQUE(category,code))');
+        config(['server.role' => 'CLOUD']);
+        $this->seed(StaffAccessSeeder::class);
+        $this->seed(StaffAccessSeeder::class);
+        $role = DB::table('roles')->where('name', 'central_admin')->value('id');
+        $this->assertSame(3, DB::table('role_permissions')->where('role_id', $role)->count());
+        DB::table('users')->where('id', 'a')->update(['account_type' => 'STAFF']);
+        $this->actingAs(MedicalAccount::findOrFail('a'), 'staff');
+        $base = '/staff/master-data/';
+        foreach (['methods', 'accounts', 'references'] as $section) {
+            $this->get($base.$section)->assertForbidden();
+            $this->post($base.$section)->assertForbidden();
+        }
+        DB::table('user_roles')->insert(['role_id' => $role, 'user_id' => 'a']);
+        $this->get($base.'methods')->assertOk();
+        $this->post($base.'methods', ['staff_totp_actor' => 'a'])->assertForbidden();
+        config(['server.role' => 'LOCAL']);
+        $this->get($base.'methods')->assertForbidden();
+        $this->post($base.'methods')->assertForbidden();
+        config(['server.role' => 'CLOUD']);
+        // Isolate the data forms from the MFA gate tested separately in the security branch.
+        $this->withoutMiddleware(\App\Http\Middleware\StaffSecurityGate::class);
+        $this->app['router']->pushMiddlewareToGroup('web', CentralTestProof::class);
+        $this->post($base.'methods', ['name' => 'Wallet', 'method_type' => 'WALLET'])->assertSessionHasErrors();
+        $this->post($base.'methods', ['name' => 'Wallet', 'method_type' => 'WALLET', 'provider_code' => 'test'])->assertSessionHasNoErrors();
+        $method = DB::table('payment_methods')->value('id');
+        $this->post($base.'accounts', ['account_name' => 'Test', 'payment_method_id' => $method,
+            'account_number' => 'PRIVATE-DEMO'])->assertSessionHasNoErrors();
+        $this->get($base.'accounts')->assertOk()->assertSee('Test')->assertDontSee('PRIVATE-DEMO');
+        $ref = ['category' => 'test', 'code' => 'a', 'label' => 'Initial'];
+        $this->post($base.'references', $ref)->assertSessionHasNoErrors();
+        $this->post($base.'references', $ref)->assertSessionHasErrors();
+        $id = DB::table('reference_values')->value('id');
+        $url = $base.'references/'.$id;
+        $this->patch($url, ['code' => 'b', 'is_active' => 0, 'label' => 'Edited'])->assertSessionHasErrors();
+        $this->patch($url, ['is_active' => 0, 'label' => 'Edited'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('reference_values', ['id' => $id, 'code' => 'a', 'label' => 'Edited', 'is_active' => 0]);
+        $this->assertDatabaseCount('audit_logs', 4);
+        $this->assertStringNotContainsString('PRIVATE-DEMO', DB::table('audit_logs')->pluck('new_values')->implode(''));
+    }
+
     private function assertManagementDenied(): void
     {
         $this->get('/staff/home')->assertOk()->assertDontSee(route('staff.employees'));
@@ -120,5 +165,15 @@ class StaffManagementTest extends TestCase
         $this->actingAs($manager, 'staff')->patch('/staff/employees/'.$employee->id.'/role', ['role'=>'staff'])->assertRedirect();
         $this->actingAs($user, 'staff')->get('/staff/technical/errors')->assertForbidden();
         $this->assertDatabaseCount('audit_logs', 3);
+    }
+}
+
+class CentralTestProof
+{
+    public function handle($request, $next)
+    {
+        $request->attributes->set('staff_totp_actor', 'a');
+
+        return $next($request);
     }
 }
