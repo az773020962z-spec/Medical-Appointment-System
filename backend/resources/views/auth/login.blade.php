@@ -234,6 +234,13 @@
                 </button>
 
             </form>
+            @if(request()->cookie('staff_device'))
+            <form method="post" action="{{ route('staff.pin') }}">
+                @csrf
+                <label>رمز الجهاز الموثوق <input type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" required></label>
+                <button type="submit">فتح جلسة مقيدة</button>
+            </form>
+            @endif
 
 
             <div class="system-notice">

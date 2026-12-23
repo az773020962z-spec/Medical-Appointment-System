@@ -12,6 +12,9 @@ class AuditLogWriter
     {
         // Restrict event metadata before any SQL or exception can contain a submitted value.
         $allowed = match ($action) {
+            'policy.submitted', 'policy.published' => [],
+            'staff.factor.invited', 'staff.factor.enrolled', 'staff.device.trusted',
+            'staff.device.revoked', 'staff.factor.verified' => [],
             'foundation.connection.checked' => ['request_id', 'status'],
             'staff.created' => ['center_id', 'roles'],
             'staff.admin.bootstrapped' => ['center_id', 'role'],

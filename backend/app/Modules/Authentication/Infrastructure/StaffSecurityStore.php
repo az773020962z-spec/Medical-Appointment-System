@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Modules\Authentication\Infrastructure;
+
+use App\Models\MedicalAccount;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+final class StaffSecurityStore
+{
+    public function staff(string $id): ?MedicalAccount
+    {
+        return MedicalAccount::query()->whereKey($id)->where('account_type', 'STAFF')
+            ->where('is_active', true)->lockForUpdate()->first();
+    }
+
+    public function factor(string $id): ?object
+    {
+        return DB::table('staff_factors')->where('user_id', $id)->lockForUpdate()->first();
+    }
+
+    public function invite(string $id, string $actor, string $digest): void
+    {
+        $previous = $this->factor($id);
+        DB::table('staff_factors')->updateOrInsert(['user_id' => $id], [
+            'generation' => ($previous->generation ?? 0) + 1, 'secret' => null, 'last_step' => -1,
+            'invited_by' => $actor, 'invitation_hash' => $digest, 'invite_until' => now()->addMinutes(10)->timestamp,
+        ]);
+        $this->revokeAll($id);
+    }
+
+    public function enroll(string $id, string $encrypted, int $step): void
+    {
+        DB::table('staff_factors')->where('user_id', $id)->update([
+            'secret' => $encrypted, 'last_step' => $step, 'invitation_hash' => null, 'invite_until' => null,
+            'generation' => DB::raw('generation + 1'),
+        ]);
+        $this->revokeAll($id);
+    }
+
+    public function consume(string $id, int $step): bool
+    {
+        return DB::table('staff_factors')->where('user_id', $id)->where('last_step', '<', $step)
+            ->update(['last_step' => $step]) === 1;
+    }
+
+    public function trust(string $id, int $generation, string $pinHash): string
+    {
+        $key = Str::random(64);
+        DB::table('staff_device_trust')->insert([
+            'device_hash' => hash('sha256', $key), 'user_id' => $id, 'generation' => $generation,
+            'pin_hash' => $pinHash, 'verified_at' => now()->timestamp,
+        ]);
+
+        return $key;
+    }
+
+    public function device(string $key): ?object
+    {
+        return DB::table('staff_device_trust')->where('device_hash', hash('sha256', $key))
+            ->whereNull('revoked_at')->lockForUpdate()->first();
+    }
+
+    public function attempts(string $digest, int $count): void
+    {
+        DB::table('staff_device_trust')->where('device_hash', $digest)->update([
+            'failures' => $count, 'revoked_at' => $count >= 5 ? now()->timestamp : null,
+        ]);
+    }
+
+    private function revokeAll(string $id): void
+    {
+        DB::table('staff_device_trust')->where('user_id', $id)->whereNull('revoked_at')
+            ->update(['revoked_at' => now()->timestamp]);
+    }
+}

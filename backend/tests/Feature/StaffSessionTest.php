@@ -11,7 +11,7 @@ class StaffSessionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+        config(['server.role' => 'CLOUD', 'app.key' => 'base64:'.base64_encode(random_bytes(32))]);
     }
 
     public function test_staff_preview_is_removed(): void

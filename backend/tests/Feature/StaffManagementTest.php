@@ -12,7 +12,7 @@ class StaffManagementTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['app.key' => 'base64:'.base64_encode(random_bytes(32)), 'server.role' => 'LOCAL']);
+        config(['app.key' => 'base64:'.base64_encode(random_bytes(32)), 'server.role' => 'CLOUD']);
         foreach ([
             'medical_centers (id TEXT PRIMARY KEY, is_active INTEGER)',
             'users (id TEXT PRIMARY KEY, username TEXT UNIQUE, full_name TEXT, phone TEXT UNIQUE, password TEXT, account_type TEXT, is_active INTEGER)',
@@ -93,6 +93,8 @@ class StaffManagementTest extends TestCase
 
     public function test_manager_can_create_and_change_staff_only_inside_their_center(): void
     {
+        // Exercise form and RBAC independently. StaffSecurityTest exercises the full middleware stack.
+        $this->withoutMiddleware(\App\Http\Middleware\StaffSecurityGate::class);
         $this->get('/staff/employees')->assertForbidden();
         $manager = MedicalAccount::findOrFail('a');
         $this->actingAs($manager, 'staff');

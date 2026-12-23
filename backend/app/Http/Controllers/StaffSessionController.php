@@ -25,6 +25,7 @@ class StaffSessionController extends Controller
                 ->withInput($request->only('username'));
         }
 
+        $request->session()->forget(['staff.pin_user', 'staff.pending']);
         $request->session()->regenerate();
 
         return redirect()->route('staff.home');

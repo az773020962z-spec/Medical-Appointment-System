@@ -26,3 +26,11 @@ Route::controller(\App\Http\Controllers\CenterCatalogController::class)->prefix(
     Route::post('/departments', 'department')->name('staff.catalog.department');
     Route::post('/rooms', 'room')->name('staff.catalog.room');
 });
+
+Route::controller(\App\Http\Controllers\StaffSecurityController::class)->group(function () {
+    Route::post('/staff/pin', 'unlock')->middleware('throttle:10,1')->name('staff.pin');
+    Route::get('/staff/security', 'index')->name('staff.security');
+    foreach (['invite', 'begin', 'confirm', 'trust'] as $action) {
+        Route::post('/staff/security/'.$action, $action)->middleware('throttle:10,1')->name('staff.security.'.$action);
+    }
+});
