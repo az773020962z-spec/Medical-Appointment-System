@@ -4,6 +4,7 @@ import 'dart:io';
 
 import '../../../core/storage/session_token_store.dart';
 import '../domain/patient_auth_repository.dart';
+import '../domain/patient_registration_repository.dart';
 
 /// The transport supplies the cloud origin and returns the UTF-8 response text.
 typedef LoginResponse = ({
@@ -19,7 +20,8 @@ typedef AuthRequest =
       required String body,
     });
 
-class ApiPatientAuthRepository implements PatientSessionRepository {
+class ApiPatientAuthRepository
+    implements PatientSessionRepository, PatientRegistrationRepository {
   ApiPatientAuthRepository(this._send, this._tokens);
 
   final AuthRequest _send;
@@ -28,6 +30,75 @@ class ApiPatientAuthRepository implements PatientSessionRepository {
   static final _uuid = RegExp(
     r'^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$',
   );
+
+  @override
+  Future<RegistrationResult> registerAndLogin({
+    required String fullName,
+    required String phone,
+    required String password,
+    required String confirmation,
+  }) async {
+    if (await _tokens.read() != null) {
+      throw StateError('Verify the existing session before registration');
+    }
+    try {
+      final response = await _send(
+        'POST',
+        '/api/v1/auth/register',
+        headers: const {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'full_name': fullName,
+          'phone': phone,
+          'password': password,
+          'password_confirmation': confirmation,
+        }),
+      );
+      final Object? json = jsonDecode(response.body);
+      if ((response.status, json) case (
+        201,
+        {
+          'success': true,
+          'data': {
+            'user': {'id': final String id, 'full_name': final String name},
+          },
+        },
+      ) when _uuid.hasMatch(id) && name.trim().isNotEmpty) {
+        try {
+          return AccountCreated(await login(phone: phone, password: password));
+        } on Exception {
+          return const AccountCreated(null);
+        }
+      }
+      if (json case {
+        'success': false,
+        'error_code': final String code,
+        'errors': final Map<String, dynamic> errors,
+      }) {
+        switch ((response.status, code)) {
+          case (409, 'PHONE_ALREADY_REGISTERED'):
+            return const PhoneAlreadyRegistered();
+          case (422, 'VALIDATION_FAILED'):
+            return RegistrationInvalid({
+              for (final key in const [
+                'full_name',
+                'phone',
+                'password',
+                'password_confirmation',
+              ])
+                if (errors.containsKey(key)) key: _messages(errors, key),
+            });
+          case (429, 'TOO_MANY_ATTEMPTS'):
+            return RegistrationLimited(_retryAfter(response.headers));
+        }
+      }
+    } on Exception {
+      return const RegistrationUnconfirmed();
+    }
+    return const RegistrationUnconfirmed();
+  }
 
   @override
   Future<LoginResult> login({

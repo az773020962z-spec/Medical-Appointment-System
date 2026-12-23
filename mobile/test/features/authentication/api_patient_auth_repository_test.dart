@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medical/core/storage/session_token_store.dart';
 import 'package:medical/features/authentication/data/api_patient_auth_repository.dart';
 import 'package:medical/features/authentication/domain/patient_auth_repository.dart';
+import 'package:medical/features/authentication/domain/patient_registration_repository.dart';
 import 'package:medical/features/authentication/presentation/patient_login_page.dart';
 
 class _TestStore implements SessionTokenStore {
@@ -64,6 +65,116 @@ LoginResponse _failure(
 );
 
 void main() {
+  group('BE-02', () {
+    const phone = '+967700000009';
+    const secret = ' SyntheticOnly-123 ';
+    late _TestStore storage;
+    late List<String> paths;
+    setUp(() {
+      storage = _TestStore();
+      paths = [];
+    });
+    final created = (
+      status: 201,
+      headers: const <String, String>{},
+      body: jsonEncode({
+        'success': true,
+        'data': {
+          'user': {'id': _id, 'full_name': 'Test'},
+        },
+      }),
+    );
+    Future<RegistrationResult> submit(
+      LoginResponse? reply, {
+      bool offline = false,
+    }) {
+      final repo = ApiPatientAuthRepository((
+        method,
+        path, {
+        required headers,
+        required body,
+      }) async {
+        paths.add(path);
+        expect(method, 'POST');
+        expect(headers.containsKey('Authorization'), isFalse);
+        final registration = path.endsWith('/register');
+        expect(jsonDecode(body), {
+          'phone': phone,
+          'password': secret,
+          if (registration) ...{
+            'full_name': 'Test',
+            'password_confirmation': secret,
+          },
+        });
+        if (registration && reply != null) return reply;
+        if (offline) throw TimeoutException('test');
+        return _success();
+      }, storage);
+      return repo.registerAndLogin(
+        fullName: 'Test',
+        phone: phone,
+        password: secret,
+        confirmation: secret,
+      );
+    }
+
+    test('201 runs login exactly once and only login saves a token', () async {
+      final result = await submit(created) as AccountCreated;
+      expect(result.loginResult, isA<LoginSucceeded>());
+      expect(paths, ['/api/v1/auth/register', '/api/v1/auth/login']);
+      expect(storage.writes, 1);
+    });
+    test(
+      'login timeout still confirms creation without re-registering',
+      () async {
+        final result = await submit(created, offline: true) as AccountCreated;
+        expect(result.loginResult, isA<LoginTimedOut>());
+        expect(paths, ['/api/v1/auth/register', '/api/v1/auth/login']);
+        expect(storage.writes, 0);
+      },
+    );
+    test('lost registration response never triggers login or retry', () async {
+      expect(await submit(null, offline: true), isA<RegistrationUnconfirmed>());
+      expect(paths.length, 1);
+    });
+    test(
+      'conflict, field errors, throttling and server failure stop login',
+      () async {
+        Future<RegistrationResult> error(int status, String code) => submit((
+          status: status,
+          headers: const {'Retry-After': '42'},
+          body: jsonEncode({
+            'success': false,
+            'error_code': code,
+            'errors': {
+              'full_name': ['invalid'],
+            },
+          }),
+        ));
+        expect(
+          await error(409, 'PHONE_ALREADY_REGISTERED'),
+          isA<PhoneAlreadyRegistered>(),
+        );
+        expect(
+          (await error(422, 'VALIDATION_FAILED') as RegistrationInvalid)
+              .fields['full_name'],
+          ['invalid'],
+        );
+        expect(
+          (await error(429, 'TOO_MANY_ATTEMPTS') as RegistrationLimited)
+              .retryAfter,
+          const Duration(seconds: 42),
+        );
+        expect(
+          await error(500, 'SERVER_ERROR'),
+          isA<RegistrationUnconfirmed>(),
+        );
+        expect(paths, List.filled(4, '/api/v1/auth/register'));
+        expect(storage.writes, 0);
+      },
+    );
+  });
+
   late _TestStore store;
   setUp(() => store = _TestStore());
 
