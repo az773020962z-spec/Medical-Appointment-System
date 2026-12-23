@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Application\PolicyPublication;
+use App\Modules\Settings\Infrastructure\PolicyStore;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+final class PolicyController extends Controller
+{
+    public function __construct(private PolicyPublication $workflow) {}
+
+    public function index(Request $request, PolicyStore $store)
+    {
+        $user = $request->user('staff');
+        $propose = $this->workflow->allowed($user, 'policies.propose');
+        $approve = $this->workflow->allowed($user, 'policies.approve');
+        abort_unless($propose || $approve, 403);
+
+        return response()->view('admin.policy-reviews', [
+            'reviews' => $store->reviews(), 'keys' => PolicyPublication::KEYS, 'user' => $user->id,
+            'propose' => $propose, 'approve' => $approve,
+        ])->header('Cache-Control', 'no-store');
+    }
+
+    public function submit(Request $request)
+    {
+        $user = $request->user('staff');
+        abort_unless($this->workflow->allowed($user, 'policies.propose')
+            && $request->attributes->get('staff_totp_actor') === $user->id, 403);
+        $data = $request->validate([
+            'policy_key' => ['required', 'string', Rule::in(array_keys(PolicyPublication::KEYS))],
+            'scope_type' => 'required|in:SYSTEM,CENTER,DEPARTMENT,DOCTOR,SHIFT',
+            'scope_id' => 'required_unless:scope_type,SYSTEM|prohibited_if:scope_type,SYSTEM|nullable|uuid',
+            'from' => 'required|date_format:Y-m-d|after:today',
+            'to' => 'required|date_format:Y-m-d|after:from',
+            'locked' => 'sometimes|boolean',
+        ]);
+        $this->workflow->submit($user, $data);
+
+        return to_route('staff.reviews')->with('status', 'أُرسل للمراجعة المستقلة. لم يُنشر بعد.');
+    }
+
+    public function publish(Request $request, string $id)
+    {
+        $user = $request->user('staff');
+        abort_unless($this->workflow->allowed($user, 'policies.approve')
+            && $request->attributes->get('staff_totp_actor') === $user->id, 403);
+        $request->validate(['confirm' => 'accepted']);
+        $this->workflow->approveAndPublish($user, $id);
+
+        return to_route('staff.reviews')->with('status', 'اعتُمد الإصدار ونُشر للسريان في موعده.');
+    }
+}
