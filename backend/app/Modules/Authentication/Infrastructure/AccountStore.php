@@ -15,6 +15,17 @@ class AccountStore
             ->where('is_active', true)->first();
     }
 
+    public function lockActivePatient(string $id): ?MedicalAccount
+    {
+        return MedicalAccount::query()->whereKey($id)->where('account_type', 'PATIENT')
+            ->where('is_active', true)->lockForUpdate()->first(['id', 'full_name']);
+    }
+
+    public function renamePatient(MedicalAccount $patient, string $name): void
+    {
+        DB::table('users')->where('id', $patient->getKey())->update(['full_name' => $name]);
+    }
+
     public function allowsDevelopmentFixture(): bool
     {
         if (config('server.role') !== 'CLOUD' || config('server.allow_dev_patient') !== true) {

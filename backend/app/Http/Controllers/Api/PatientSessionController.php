@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Application\UpdatePatientProfile;
 use App\Http\Controllers\Controller;
 use App\Models\MedicalAccount;
 use App\Modules\Authentication\Application\PatientLoginService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
+use Throwable;
 
 class PatientSessionController extends Controller
 {
@@ -64,7 +68,54 @@ class PatientSessionController extends Controller
             return $this->unauthenticated();
         }
 
-        return $this->success('بيانات الحساب.', ['user' => $account->only(['id', 'full_name'])]);
+        $fields = ['id', 'full_name'];
+        if ($request->query->has('include')) {
+            if ($request->query('include') !== 'phone') {
+                return $this->failure('راجع خيارات القراءة.', 'VALIDATION_FAILED', 422, [
+                    'include' => ['خيار العرض غير صالح.'],
+                ]);
+            }
+            $fields[] = 'phone';
+        }
+
+        return $this->success('بيانات الحساب.', ['user' => $account->only($fields)]);
+    }
+
+    public function updateProfile(Request $request, UpdatePatientProfile $update): JsonResponse
+    {
+        $account = $this->patient($request);
+        if (! $account) {
+            return $this->unauthenticated();
+        }
+
+        $data = $request->isJson() ? $request->json()->all() : [];
+        $name = is_string($data['full_name'] ?? null) ? Str::trim($data['full_name']) : '';
+        $errors = [];
+        if ($name === '' || mb_strlen($name, 'UTF-8') > 150) {
+            $errors['full_name'] = ['أدخل اسمًا من 1 إلى 150 محرفًا.'];
+        }
+        if (array_key_exists('phone', $data)) {
+            $errors['phone'] = ['لا يمكن تعديل رقم الهاتف هنا.'];
+        }
+        if ($request->query->count() || array_diff(array_keys($data), ['full_name', 'phone'])) {
+            $errors['fields'] = ['يسمح بتعديل الاسم فقط.'];
+        }
+        if ($errors) {
+            return $this->failure('راجع بيانات الحساب.', 'VALIDATION_FAILED', 422, $errors);
+        }
+
+        $id = (string) $account->getKey();
+        try {
+            if (! $update->execute($id, $name)) {
+                return $this->unauthenticated();
+            }
+        } catch (Throwable $error) {
+            Log::error('Patient profile update failed', ['exception_type' => $error::class]);
+
+            return $this->failure('تعذّر إتمام الطلب.', 'SERVER_ERROR', 500);
+        }
+
+        return $this->success('تم حفظ بيانات الحساب.', ['user' => ['id' => $id, 'full_name' => $name]]);
     }
 
     public function logout(Request $request): JsonResponse

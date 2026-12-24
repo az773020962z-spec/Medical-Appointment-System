@@ -1,14 +1,16 @@
 # خريطة مسارات الاتصال
 
-## المسارات المسجلة فعليًا · 21 مسارًا في بيئة الاختبار
+## المسارات المسجلة فعليًا · 23 مسارًا في بيئة اختبار BE-03
 
 استُخرجت القائمة من php artisan route:list --json. يحتوي التصميم في API-Endpoints على مسارات مستقبلية أكثر من هذه القائمة؛ internal.php غير مسجل ولا توجد واجهة انتظار أو مزامنة تشغيلية بعد. لم تغير إعادة التنظيم أسماء المسارات أو طرقها. أزال WEB-02 مساري المعاينة.
 
 | الطريقة | المسار | الاسم | معالج الطلب | الحماية/الحالة |
 | --- | --- | --- | --- | --- |
+| POST | /api/v1/auth/register | — | Api\PatientRegistrationController | CLOUD فقط، patient-register، [العقد](../../06-api/Requests-Responses.md#be-02) |
 | POST | /api/v1/auth/login | — | Api\PatientSessionController@login | CLOUD؛ حد المحاولات |
 | POST | /api/v1/auth/logout | — | Api\PatientSessionController@logout | CLOUD؛ Bearer Sanctum وPATIENT نشط وقدرة patient |
-| GET / HEAD | /api/v1/auth/me | — | Api\PatientSessionController@me | CLOUD؛ Bearer Sanctum وPATIENT نشط وقدرة patient |
+| GET / HEAD | /api/v1/auth/me | — | Api\PatientSessionController@me | CLOUD وBearer لمريض نشط بقدرة patient. الهاتف عند include=phone فقط |
+| PATCH | /api/v1/auth/profile | — | Api\PatientSessionController@updateProfile | نفس شروط me. [الاسم فقط](../../06-api/Requests-Responses.md#be-03) |
 | GET / HEAD | /health | — | FoundationController@health | loopback |
 | GET / HEAD | /sanctum/csrf-cookie | sanctum.csrf-cookie | Laravel\Sanctum\Http\Controllers\CsrfCookieController@show | مسار يولّده Laravel/Sanctum؛ ليس شاشة أعمال مكتملة |
 | GET / HEAD | /staff | foundation | FoundationController@index | loopback + debug + local/cloud |
@@ -28,7 +30,7 @@
 | PUT | /storage/{path} | storage.local.upload | Closure | مسار يولّده Laravel/Sanctum؛ ليس شاشة أعمال مكتملة |
 | GET / HEAD | /up | — | Closure | مسار يولّده Laravel/Sanctum؛ ليس شاشة أعمال مكتملة |
 
-Web يعيد HTML أو redirect ورسائل validation للجلسة، وAPI الجلسة يعيد JSON وفق [عقد دخول المريض](../../06-api/Patient-Login.md). لا توحّد الردّين قسرًا. GET للقراءة، وPOST للإدخال أو الإجراء، وPATCH لتغيير الدور الحالي. لا مسارات PUT/DELETE أعمال جديدة في هذه الدفعة؛ المسارات المولدة تتبع Laravel.
+Web يعيد HTML أو redirect ورسائل validation للجلسة، وAPI الجلسة يعيد JSON وفق [عقد دخول المريض](../../06-api/Patient-Login.md). لا توحّد الردّين قسرًا. GET للقراءة، وPOST للإدخال أو الإجراء، وPATCH لتغيير الدور الحالي أو اسم الحساب حسب المسار. لا مسارات PUT/DELETE أعمال جديدة في هذه الدفعة؛ المسارات المولدة تتبع Laravel.
 
 التفويض داخل التطبيق موضح في [مصفوفة الأمن](../../03-architecture/Security-Architecture.md). إشارات middleware في route:list وحدها لا تسرد جميع فحوص controller/application. pagination الموظفين 25، وAPI login يختبر 200/401/422/429؛ لا idempotency key عام أو pagination API مخترع.
 
