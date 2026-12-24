@@ -1,13 +1,16 @@
 # خريطة المجلدات الخلفية
 
-## التنظيم الحالي · 16 ديسمبر 2026
+## التنظيم الحالي · 22 ديسمبر 2026
 
 المتحكم يستقبل HTTP، ثم يستدعي Application الذي ينسق العملية، ثم Infrastructure في الوحدة المالكة. راجع [الشجرة وخريطة النقل](../Architecture-Review.md) و[الجرد](architecture-inventory.csv).
 
 | العمل | المسار الحالي تحت app/ |
 | --- | --- |
 | إدارة/تهيئة الموظف | Application/StaffAdministration.php |
-| حساب الموظف والأدوار | Modules/Authentication/Infrastructure/AccountStore.php |
+| تغيير كلمة المرور | Application/ChangePatientPassword.php ينسق AccountStore والتدقيق. يقفل PatientLoginService الحساب حتى إصدار الرمز. |
+| حساب المريض [BE-03](../../06-api/Requests-Responses.md#be-03) | Http/Controllers/Api/PatientSessionController.php للقراءة والتحقق. Application/UpdatePatientProfile.php يجمع قفل الحساب وتعديل الاسم عبر AccountStore وتسجيل الحدث عبر AuditLogWriter في معاملة واحدة. |
+| تسجيل المريض | Http/Controllers/Api/PatientRegistrationController.php وModules/Authentication/Application/PatientRegistrationService.php |
+| كتابة الحسابات والأدوار | Modules/Authentication/Infrastructure/AccountStore.php |
 | صلاحية الحساب | Modules/Authentication/Infrastructure/AuthorizationService.php |
 | التحقق من كلمة مرور المريض | Modules/Authentication/Application/PatientLoginService.php |
 | الموظف والمركز | Modules/MasterData/Infrastructure/EmployeeDirectory.php |

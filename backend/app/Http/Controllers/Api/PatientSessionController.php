@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Application\ChangePatientPassword;
+use App\Application\UpdatePatientProfile;
 use App\Http\Controllers\Controller;
 use App\Models\MedicalAccount;
 use App\Modules\Authentication\Application\PatientLoginService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
+use Throwable;
 
 class PatientSessionController extends Controller
 {
@@ -26,20 +32,15 @@ class PatientSessionController extends Controller
             return $this->failure('راجع بيانات الدخول.', 'VALIDATION_FAILED', 422, $validator->errors()->toArray());
         }
         $data = $validator->validated();
-        $account = $login->authenticate($data['phone'], $data['password']);
-        if (! $account) {
+        $session = $login->authenticate($data['phone'], $data['password']);
+        if (! $session) {
             return $this->failure('تعذّر تسجيل الدخول بهذه البيانات.', 'INVALID_CREDENTIALS', 401);
         }
 
-        $development = app()->environment('cloud') && config('auth.patient_development') === true;
-        $expiresAt = app()->environment('testing') || $development
-            ? now()->addSeconds(86400)
-            : null;
-
         return $this->success('تم تسجيل الدخول.', [
             'token_type' => 'Bearer',
-            'access_token' => $account->createToken('patient-mobile', ['patient'], $expiresAt)->plainTextToken,
-            'user' => $account->only(['id', 'full_name']),
+            'access_token' => $session['token'],
+            'user' => $session['user'],
         ]);
     }
 
@@ -64,7 +65,115 @@ class PatientSessionController extends Controller
             return $this->unauthenticated();
         }
 
-        return $this->success('بيانات الحساب.', ['user' => $account->only(['id', 'full_name'])]);
+        $fields = ['id', 'full_name'];
+        if ($request->query->has('include')) {
+            if ($request->query('include') !== 'phone') {
+                return $this->failure('راجع خيارات القراءة.', 'VALIDATION_FAILED', 422, [
+                    'include' => ['خيار العرض غير صالح.'],
+                ]);
+            }
+            $fields[] = 'phone';
+        }
+
+        return $this->success('بيانات الحساب.', ['user' => $account->only($fields)]);
+    }
+
+    public function updateProfile(Request $request, UpdatePatientProfile $update): JsonResponse
+    {
+        $account = $this->patient($request);
+        if (! $account) {
+            return $this->unauthenticated();
+        }
+
+        $data = $request->isJson() ? $request->json()->all() : [];
+        $name = is_string($data['full_name'] ?? null) ? Str::trim($data['full_name']) : '';
+        $errors = [];
+        if ($name === '' || mb_strlen($name, 'UTF-8') > 150) {
+            $errors['full_name'] = ['أدخل اسمًا من 1 إلى 150 محرفًا.'];
+        }
+        if (array_key_exists('phone', $data)) {
+            $errors['phone'] = ['لا يمكن تعديل رقم الهاتف هنا.'];
+        }
+        if ($request->query->count() || array_diff(array_keys($data), ['full_name', 'phone'])) {
+            $errors['fields'] = ['يسمح بتعديل الاسم فقط.'];
+        }
+        if ($errors) {
+            return $this->failure('راجع بيانات الحساب.', 'VALIDATION_FAILED', 422, $errors);
+        }
+
+        $id = (string) $account->getKey();
+        try {
+            if (! $update->execute($id, $name)) {
+                return $this->unauthenticated();
+            }
+        } catch (Throwable $error) {
+            Log::error('Patient profile update failed', ['exception_type' => $error::class]);
+
+            return $this->failure('تعذّر إتمام الطلب.', 'SERVER_ERROR', 500);
+        }
+
+        return $this->success('تم حفظ بيانات الحساب.', ['user' => ['id' => $id, 'full_name' => $name]]);
+    }
+
+    public function changePassword(Request $request, ChangePatientPassword $change): JsonResponse
+    {
+        $account = $this->patient($request);
+        if (! $account) {
+            return $this->unauthenticated();
+        }
+
+        $id = (string) $account->getKey();
+        foreach ([['password-ip:'.$request->ip(), 10, 60], ['password-user:'.$id, 5, 900]] as [$key, $max, $seconds]) {
+            if (RateLimiter::hit($key, $seconds) > $max) {
+                return $this->failure('محاولات كثيرة. حاول لاحقًا.', 'TOO_MANY_ATTEMPTS', 429)
+                    ->header('Retry-After', max(1, RateLimiter::availableIn($key)));
+            }
+        }
+
+        $data = $request->isJson() ? json_decode($request->getContent(), true) : null;
+        $fields = ['current_password', 'password', 'password_confirmation'];
+        if (! is_array($data) || $request->query->count() || array_diff(array_keys($data), $fields)) {
+            return $this->failure('راجع بيانات كلمة المرور.', 'VALIDATION_FAILED', 422);
+        }
+        $errors = [];
+        foreach ($fields as $field) {
+            $value = $data[$field] ?? null;
+            if (! is_string($value) || $value === '' || str_contains($value, "\0")) {
+                $errors[$field] = ['أدخل قيمة نصية صالحة.'];
+            }
+        }
+        if (! isset($errors['current_password']) && mb_strlen($data['current_password']) > 255) {
+            $errors['current_password'] = ['كلمة المرور الحالية غير صالحة.'];
+        }
+        if (! isset($errors['password']) && (! preg_match('/\S/u', $data['password'])
+            || mb_strlen($data['password'], 'UTF-8') < 15 || strlen($data['password']) > 72)) {
+            $errors['password'] = ['استخدم 15 محرفًا على الأقل و72 بايتًا على الأكثر.'];
+        }
+        if (($data['password'] ?? null) !== ($data['password_confirmation'] ?? null)) {
+            $errors['password_confirmation'] = ['تأكيد كلمة المرور غير مطابق.'];
+        }
+        if ($errors) {
+            return $this->failure('راجع بيانات كلمة المرور.', 'VALIDATION_FAILED', 422, $errors);
+        }
+
+        try {
+            $field = $change->execute($id, $account->currentAccessToken()->getKey(),
+                $data['current_password'], $data['password']);
+        } catch (Throwable $error) {
+            Log::error('Password change failed', ['exception_type' => $error::class]);
+
+            return $this->failure('تعذّر إتمام الطلب.', 'SERVER_ERROR', 500);
+        }
+        if ($field === 'session') {
+            return $this->unauthenticated();
+        }
+        if ($field !== null) {
+            return $this->failure('راجع بيانات كلمة المرور.', 'VALIDATION_FAILED', 422, [
+                $field => [$field === 'current_password' ? 'كلمة المرور الحالية غير صحيحة.' : 'اختر كلمة مرور مختلفة.'],
+            ]);
+        }
+
+        return $this->success('تم تغيير كلمة المرور. سجّل الدخول مجددًا.', ['reauthentication_required' => true]);
     }
 
     public function logout(Request $request): JsonResponse
@@ -86,7 +195,7 @@ class PatientSessionController extends Controller
     private function failure(string $message, string $code, int $status, array $errors = []): JsonResponse
     {
         return response()->json(['success' => false, 'message' => $message,
-            'error_code' => $code, 'errors' => (object) $errors], $status);
+            'error_code' => $code, 'errors' => (object) $errors], $status)->header('Cache-Control', 'no-store');
     }
 
     private function success(string $message, array $data): JsonResponse

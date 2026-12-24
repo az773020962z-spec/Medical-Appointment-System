@@ -1,5 +1,33 @@
 # Test Results
 
+## BE-04 · 2026-12-23
+
+فرع feat/phase01-be04-change-password فوق b682fa9. نجح php vendor/bin/phpunit على SQLite في الذاكرة مع 49 اختبارًا و649 تحققًا شملت حدود UTF-8 والكلمة الحالية والجلسات والتدقيق والتراجع وفصل الحسابات والحدود الزمنية. نجح python deployment/scripts/check_architecture.py.
+
+في MariaDB مؤقتة على 34177 تحققت هوية medical_setup_test_cloud وCLOUD. نجح setup وaudit مع 122 تعريفًا وأربعة ترحيلات. في عمليتين مستقلتين رُصد انتظار دخول بالكلمة القديمة لقفل users. نجح التغيير 200، ورُفض الدخول المنتظر والقديم والرمز السابق بـ401. بقي صفر رمز قبل نجاح الدخول بالجديدة، وحدث تدقيق واحد. أُوقف المختبر.
+
+في نسخة مؤقتة فقط مع إعدادات واختبارات #9 ونقل شرط expiresAt إلى إصدار الرمز داخل المعاملة، نجح PatientLoginTest وPatientPasswordTest مع 13 اختبارًا و133 تحققًا. يلزم إعادة الاختبار بعد التكامل الفعلي. لم يُختبر FL-04 على هاتف.
+
+## BE-03 · 2026-12-22 · PHASE-01
+
+فرع feat/phase01-be03-patient-profile من 8659b9d. بيانات اصطناعية على Windows وPHP 8.2.12 وPHPUnit 11.5.58. [العقد](../06-api/Requests-Responses.md#be-03) و[الحالات](Test-Cases.md).
+
+- داخل backend في testing مع SQLite :memory: نجح `php vendor/bin/phpunit --filter PatientProfileTest` مع 7 اختبارات و171 تحققًا، ونجح `php vendor/bin/phpunit` مع 41 اختبارًا و557 تحققًا. لا تتطلب الحزمة ملف SQLite دائمًا. شملت توافق me، خيارات العرض، حدود الاسم، الحقول المحظورة، العزل، الرموز والقدرات والحسابات المعطلة، LOCAL، جلستين، ثبات الملف الطبي والتراجع عند فشل التدقيق. تحقق الفشل المصطنع من اقتصار سجل الخطأ على نوع الاستثناء.
+- أظهر `php artisan route:list --json` عدد 23 مسارًا منها خمسة للمصادقة. نجح `python deployment/scripts/check_architecture.py` من الجذر. الفحص ساكن.
+- على MariaDB مؤقتة مستقلة، تحققت هوية CLOUD وقاعدة medical_setup_test_cloud والمنفذ 34177. نجح setup ثم audit عبر database-v1.php مع 122 تعريفًا وأربعة ترحيلات. من خلال Laravel HTTP Kernel أعاد التسجيل 201 والدخول وقراءتا me وتحديث اسم عربي من 150 محرفًا وتكراره 200. رفض تعديل الهاتف بـ422. أكدت إعادة القراءة 200 ثبات الهاتف واستمرار الجلسة. تحقق حدث واحد بأسماء الحقول فقط وبهوية الحساب، دون إنشاء مستفيد أو رابط طبي. نجح الخروج ثم رفض PATCH بالرمز الملغى بـ401. أُوقف المثيل التجريبي.
+- لم تُستخدم قواعد التشغيل. لم يُختبر Flutter فعليًا أو التكامل مع فرع #9 في هذه الدفعة. قبول FL-03 ومراجعة الفرق بعد تسوية الاعتماديات ما زالا مطلوبين.
+
+## BE-02 · 2026-12-22 · PHASE-01
+
+فرع feat/phase01-be02-registration-integration، الأساس df294dbc8d62954e9f412d047a124c7409b8b368. Windows وPHP 8.2.12 وPHPUnit 11.5.58. استخدمت بيانات اصطناعية فقط.
+
+- من backend في testing وSQLite :memory: نجح php vendor/bin/phpunit --filter PatientRegistrationTest مع 10 اختبارات و134 تحققًا. نجح php vendor/bin/phpunit مع 34 اختبارًا و386 تحققًا. أظهر php artisan route:list --path=api/v1/auth -v المسارات الأربعة وحدودها. نجح composer validate --no-check-publish وpython deployment/scripts/check_architecture.py من الجذر للفحص المعماري.
+- MariaDB معزولة على loopback:34177 في مجلد بيانات جديد وحساب خاص بمخطط medical_setup_test_cloud فقط. تحقق database-v1.php cloud setup ثم audit من 122 تعريفًا و4 ترحيلات. في عمليتي PHP مستقلتين عبر HTTP Kernel مع تداخل الإدراج عادت 201 و409 PHONE_ALREADY_REGISTERED. قبل الدخول كان العدد users=1 وpatients=0 وpatient_accounts=0 وpersonal_access_tokens=0. الحساب PATIENT نشط. عادت Login وMe وLogout بحالة 200 ثم Me بحالة 401 ولم يبق رمز. أُوقف الخادم التجريبي. لم تُستخدم قواعد التشغيل.
+- نسخة مؤقتة من #10 مع ملفات #9 عند 34c6de3. نجح php vendor/bin/phpunit --filter PatientLoginTest مع 5 اختبارات و41 تحققًا تشمل الصلاحية المطلقة 86400 ثانية في testing أو تطوير CLOUD المفعّل. لا تغيير في سياسة الإنتاج.
+- #11 عند 50cee57. نجح flutter pub get --offline --enforce-lockfile وflutter test --no-pub مع 56 اختبارًا. نجح flutter analyze --no-pub في النسخة المعزولة. اختبر patient_session_entry_test.dart رفض الجلسة ومسحها والخروج الصريح عند الانقطاع. يثبت الاختبار أيضًا غياب طلب تلقائي عند الفتح قبل الضغط.
+- اختبار تكامل مؤقت إضافي خارج المستودع جمع ملفات BE-02 و#9 و#10 وخادم PHP محليًا على SQLite مؤقتة. أُرسل التسجيل من أداة الاختبار، ثم استخدم عميل #11 الفعلي HttpLoginTransport وApiPatientAuthRepository مع مخزن ذاكرة. بقيت الجلسة active بعد 86399 ثانية ثم signedOut مع مسح الرمز بعد 86401 ثانية. استُخدمت ساعة Laravel الاختبارية فقط. [التنسيق مع Flutter](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/11#issuecomment-7959818091).
+- لا يغطي الاختبار المشترك هاتفًا فعليًا أو تخزين الجهاز أو واجهة تسجيل Flutter أو الدخول التلقائي منها. هذه نتائج محلية. تُراجع نتيجة CI على رأس طلب BE-02 بصورة مستقلة.
+
 ## WEB-02 · 2026-12-20 · PHASE-01
 
 فرع feat/phase01-web02-staff-login، تغييرات محلية فوق 0ab59b4. نسخة معزولة، PHP 8.2.12 وPHPUnit 11.5.58 وSQLite في الذاكرة وبيانات اصطناعية.
