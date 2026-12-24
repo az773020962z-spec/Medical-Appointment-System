@@ -21,6 +21,7 @@
 </fieldset>
 <p><label>كلمة المرور (12 محرفًا على الأقل) <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label></p>
 <p><label>تأكيد كلمة المرور <input name="password_confirmation" type="password" autocomplete="new-password" required></label></p>
+<label>رمز تطبيق المصادقة <input name="otp" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
 <button>إنشاء حساب الموظف</button>
 </form>
 <h2>موظفو المركز</h2>
@@ -36,6 +37,7 @@
 <label><input type="checkbox" name="role[]" value="{{ $key }}" @checked($current->contains($key))> {{ $label }}</label>
 @endforeach
 </fieldset>
+<label>رمز تطبيق المصادقة <input name="otp" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
 <button>حفظ الأدوار</button></form>
 @else
 {{ $current->map(fn($name) => $name === 'center_admin' ? 'مدير المركز' : ($roles[$name] ?? $name))->join('، ') }}

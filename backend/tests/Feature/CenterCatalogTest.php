@@ -10,7 +10,7 @@ class CenterCatalogTest extends TestCase
 {
     public function test_manager_manages_two_independent_lists_in_their_active_center(): void
     {
-        config(['app.key' => 'base64:'.base64_encode(random_bytes(32)), 'server.role' => 'LOCAL']);
+        config(['app.key' => 'base64:'.base64_encode(random_bytes(32)), 'server.role' => 'CLOUD']);
         foreach ([
             'users (id TEXT PRIMARY KEY, is_active INTEGER)',
             'medical_centers (id TEXT PRIMARY KEY, is_active INTEGER)',

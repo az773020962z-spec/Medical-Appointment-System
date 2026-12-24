@@ -50,10 +50,9 @@ class CenterCatalog
                 }
                 throw ValidationException::withMessages([$field => $duplicate]);
             }
-            if ($table === 'rooms') {
-                $values['room_number'] = $this->store->roomNumber($id);
-            }
-            $this->audit->record($entity.'.created', $entity, $id, ['center_id' => $center] + $values, $actor);
+            $this->audit->record($entity.'.created', $entity, $id, [
+                'center_id' => $center, 'fields' => array_keys($values),
+            ], $actor);
         });
     }
 }

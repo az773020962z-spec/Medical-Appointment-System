@@ -1,0 +1,18 @@
+body { margin:0; color:var(--navy); background:var(--background); font:16px/1.7 var(--font-family) }
+main { max-width:46rem; margin:0 auto; padding:2rem 1rem }
+a { color:var(--primary-dark) }
+h1 { font-size:var(--font-page-title) }
+fieldset { background:white; min-width:0; padding:1.4rem; border:1px solid var(--border); border-radius:1rem; margin:1.5rem 0 }
+legend { padding:.15rem .7rem; font-weight:bold; background:var(--aqua); color:var(--primary-dark); border-radius:.5rem }
+label { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; align-items:center; margin-bottom:.9rem }
+input,button { border:1px solid var(--border); border-radius:.5rem; min-width:0; padding:.6rem .9rem }
+button { background:var(--primary-dark); color:white }
+code { display:block; background:white; overflow-wrap:anywhere; padding:1rem; margin-bottom:1rem }
+[role=alert] { color:var(--danger) }
+[role=status] { color:var(--success) }
+@media(max-width:620px) {
+ main { padding:1rem }
+ label { grid-template-columns:1fr; gap:.25rem }
+ fieldset { padding:1rem }
+ button { width:100% }
+}

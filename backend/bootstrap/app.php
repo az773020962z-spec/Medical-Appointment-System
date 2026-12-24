@@ -18,10 +18,13 @@ $app = RoleApplication::configure(basePath: dirname(__DIR__))
 
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(RequestId::class);
+        $middleware->web(append: [\App\Http\Middleware\StaffSecurityGate::class]);
+        $middleware->trimStrings(except: ['pin', 'otp', 'invitation']);
         //
     })
 
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['pin', 'otp', 'invitation', 'account_number', 'password', 'password_confirmation', 'current_password']);
         $exceptions->report(TechnicalErrorLog::capture(...));
         //
     })

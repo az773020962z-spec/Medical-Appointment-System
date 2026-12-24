@@ -4,6 +4,9 @@
 <title>لوحة الموظفين</title>
 <main>
 <h1>لوحة الموظفين</h1>
+@if(config('server.role') === 'CLOUD')
+    <a href="{{ route('staff.security') }}">أمان الحساب والأجهزة</a>
+@endif
 <p>{{ $staff->full_name }}</p>
 @if($staff->hasPermission('technical.errors.view'))
     <p><a href="{{ route('staff.technical.errors') }}">أخطاء التشغيل</a></p>

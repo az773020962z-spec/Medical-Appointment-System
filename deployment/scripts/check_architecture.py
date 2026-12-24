@@ -15,6 +15,7 @@ owners = {
     "employees": "MasterData", "audit_logs": "Audit", "sync_events": "Synchronization",
 }
 for module, tables in {
+    "Authentication": "staff_factors staff_device_trust",
     "Patients": "patients patient_accounts",
     "Doctors": "doctors specialties doctor_specialties doctor_departments services doctor_services service_prices",
     "Scheduling": "schedule_templates shifts shift_breaks schedule_exceptions financial_review_schedules",
