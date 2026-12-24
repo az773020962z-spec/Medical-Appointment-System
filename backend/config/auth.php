@@ -4,6 +4,9 @@ use App\Models\User;
 
 return [
 
+    // CLOUD is also used in production. Development must opt in explicitly.
+    'patient_development' => env('PATIENT_SESSION_DEVELOPMENT', false),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults
