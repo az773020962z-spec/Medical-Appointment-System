@@ -35,9 +35,14 @@ class PatientSessionController extends Controller
             return $this->failure('تعذّر تسجيل الدخول بهذه البيانات.', 'INVALID_CREDENTIALS', 401);
         }
 
+        $development = app()->environment('cloud') && config('auth.patient_development') === true;
+        $expiresAt = app()->environment('testing') || $development
+            ? now()->addSeconds(86400)
+            : null;
+
         return $this->success('تم تسجيل الدخول.', [
             'token_type' => 'Bearer',
-            'access_token' => $account->createToken('patient-mobile', ['patient'])->plainTextToken,
+            'access_token' => $account->createToken('patient-mobile', ['patient'], $expiresAt)->plainTextToken,
             'user' => $account->only(['id', 'full_name']),
         ]);
     }
