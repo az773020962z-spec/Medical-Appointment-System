@@ -15,6 +15,53 @@ class AccountStore
             ->where('is_active', true)->first();
     }
 
+    public function allowsDevelopmentFixture(): bool
+    {
+        if (config('server.role') !== 'CLOUD' || config('server.allow_dev_patient') !== true) {
+            return false;
+        }
+
+        $testing = app()->environment('testing');
+        if ($testing && DB::getDefaultConnection() === 'sqlite') {
+            return DB::connection()->getDatabaseName() === ':memory:';
+        }
+
+        if ((! $testing && ! app()->environment('cloud')) || DB::getDefaultConnection() !== 'mysql'
+            || app()->configurationIsCached()) {
+            return false;
+        }
+
+        // Match the isolated V1 lab or the local XAMPP development profile, never a mix.
+        $schema = $testing ? 'medical_setup_test_cloud' : 'medical_cloud';
+        $port = $testing ? 34177 : 3306;
+        $cfg = config('database.connections.mysql');
+        if ($cfg['driver'] !== 'mysql' || $cfg['host'] !== '127.0.0.1'
+            || (string) $cfg['port'] !== (string) $port || $cfg['database'] !== $schema
+            || ! empty($cfg['unix_socket']) || ! empty($cfg['url'])
+            || isset($cfg['read']) || isset($cfg['write']) || ! empty($cfg['prefix'])) {
+            return false;
+        }
+
+        $db = DB::connection();
+        $db->setReconnector(static function () {
+            throw new \RuntimeException('Development database connection lost.');
+        });
+        $actual = $db->selectOne('SELECT DATABASE() AS db_name, @@port AS db_port, @app_server AS db_role', [], false);
+
+        return $actual->db_name === $schema && (int) $actual->db_port === $port && $actual->db_role === 'CLOUD';
+    }
+
+    public function createPatient(string $name, string $phone, string $passwordHash): string
+    {
+        $id = (string) Str::uuid();
+        DB::table('users')->insert([
+            'id' => $id, 'full_name' => $name, 'phone' => $phone, 'password' => $passwordHash,
+            'account_type' => 'PATIENT', 'is_active' => true,
+        ]);
+
+        return $id;
+    }
+
     public function createStaff(string $name, string $username, string $phone, string $passwordHash): string
     {
         $id = (string) Str::uuid();
