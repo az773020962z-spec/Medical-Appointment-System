@@ -111,6 +111,24 @@ class StaffSecurityTest extends TestCase
         $this->assertNull($this->security->unlock($key, '012345'));
     }
 
+    public function test_local_trust_rechecks_owner_active_account_and_factor_generation(): void
+    {
+        $key = $this->trust();
+        config(['server.role' => 'LOCAL']);
+        $this->assertTrue($this->security->valid($key, 'target'));
+        $this->assertFalse($this->security->valid($key, 'actor'));
+
+        DB::table('users')->where('id', 'target')->update(['is_active' => false]);
+        $this->assertFalse($this->security->valid($key, 'target'));
+        $this->assertNull($this->security->unlock($key, '012345'));
+
+        DB::table('users')->where('id', 'target')->update(['is_active' => true]);
+        DB::table('staff_factors')->where('user_id', 'target')->increment('generation');
+        $this->assertFalse($this->security->valid($key, 'target'));
+        $this->assertNull($this->security->unlock($key, '012345'));
+        $this->assertSame(0, (int) DB::table('staff_device_trust')->value('failures'));
+    }
+
     public function test_independent_recovery_invalidates_trust_and_old_invitations(): void
     {
         $key = $this->trust();

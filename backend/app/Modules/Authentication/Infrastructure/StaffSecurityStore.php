@@ -60,10 +60,16 @@ final class StaffSecurityStore
         return $key;
     }
 
-    public function device(string $key): ?object
+    public function deviceOwner(string $key): ?string
     {
         return DB::table('staff_device_trust')->where('device_hash', hash('sha256', $key))
-            ->whereNull('revoked_at')->lockForUpdate()->first();
+            ->whereNull('revoked_at')->value('user_id');
+    }
+
+    public function device(string $key, string $owner): ?object
+    {
+        return DB::table('staff_device_trust')->where('device_hash', hash('sha256', $key))
+            ->where('user_id', $owner)->whereNull('revoked_at')->lockForUpdate()->first();
     }
 
     public function attempts(string $digest, int $count): void

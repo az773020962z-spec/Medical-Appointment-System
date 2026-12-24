@@ -136,14 +136,20 @@ final class StaffSecurity
             return null;
         }
 
-        return DB::transaction(function () use ($key, $pin) {
-            $device = $this->store->device($key);
-            if (! $device || ! $this->fresh($device)) {
+        $id = $this->store->deviceOwner($key);
+        if ($id === null) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($key, $pin, $id) {
+            // نقفل الحساب ثم العامل ثم الجهاز بالترتيب نفسه المتبع عند إبطال الثقة.
+            $user = $this->store->staff($id);
+            if (! $user || ! $this->employees->activeCenter($id)) {
                 return null;
             }
-            $id = $device->user_id;
-            $user = $this->active($id);
-            if ($this->store->factor($id)?->generation !== $device->generation) {
+            $factor = $this->store->factor($id);
+            $device = $this->store->device($key, $id);
+            if (! $device || ! $this->fresh($device) || $factor?->generation !== $device->generation) {
                 return null;
             }
             if (! preg_match('/^[0-9]{6}$/D', $pin) || ! Hash::check($pin, $device->pin_hash)) {
@@ -169,10 +175,19 @@ final class StaffSecurity
 
     public function valid(string $key, string $id): bool
     {
-        $device = $this->store->device($key);
+        if (! preg_match('/^[a-zA-Z0-9]{64}$/D', $key)) {
+            return false;
+        }
 
-        return $device && $device->user_id === $id && $this->fresh($device)
-            && $this->store->factor($id)?->generation === $device->generation
-            && $this->employees->activeCenter($id) !== null;
+        return DB::transaction(function () use ($key, $id): bool {
+            // نعيد التحقق داخل معاملة حتى لا تُقبل نسخة سبقت إبطال العامل أو الجهاز.
+            if (! $this->store->staff($id) || ! $this->employees->activeCenter($id)) {
+                return false;
+            }
+            $factor = $this->store->factor($id);
+            $device = $this->store->device($key, $id);
+
+            return $device && $this->fresh($device) && $factor?->generation === $device->generation;
+        }, 3);
     }
 }
