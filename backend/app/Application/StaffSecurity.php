@@ -31,6 +31,46 @@ final class StaffSecurity
         abort_unless(config('server.role') === 'CLOUD', 403);
     }
 
+    /** يهيئ عاملًا واحدًا لحساب مركزي مخول بعد إثبات كلمة المرور والرمز الجديد. */
+    public function bootstrapFirstFactor(string $id, string $password, string $encrypted, string $code): void
+    {
+        $this->cloud();
+        $this->throttle($id);
+
+        DB::transaction(function () use ($id, $password, $encrypted, $code) {
+            $this->checkBootstrapAccount($id, $password);
+            $step = $this->step($encrypted, $code, -1);
+            $this->store->createFirstFactor($id, $encrypted, $step);
+            $this->audit->record('staff.factor.bootstrapped', 'user', $id, [], $id);
+        }, 3);
+    }
+
+    /** يتحقق من أهلية الحساب قبل عرض مفتاح الإعداد ويعيد التحقق عند الحفظ. */
+    public function prepareFirstFactor(string $id, string $password): string
+    {
+        $this->cloud();
+        $this->throttle($id);
+
+        return DB::transaction(function () use ($id, $password) {
+            $this->checkBootstrapAccount($id, $password);
+
+            return Crypt::encryptString($this->otp->generateSecretKey());
+        }, 3);
+    }
+
+    private function checkBootstrapAccount(string $id, string $password): void
+    {
+        abort_unless(config('server.allow_first_staff_factor') === true, 403);
+        // القفل على دور موجود يربط فحص التدقيق والكتابة حتى عندما يكون جدول العوامل فارغًا.
+        $role = $this->store->lockCentralRole();
+        abort_unless($role, 403);
+        $user = $this->active($id);
+        abort_unless($this->store->hasRole($id, $role) && $user->hasPermission('staff.factors.invite')
+            && Hash::check($password, $user->password), 403);
+        abort_if($this->audit->hasStaffFactorBootstrap() || $this->store->factor($id)
+            || $this->store->hasEnrolledFactor(), 409);
+    }
+
     public function invite(string $actor, string $target): string
     {
         $this->cloud();

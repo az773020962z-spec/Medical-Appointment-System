@@ -54,6 +54,59 @@ class StaffSecurityTest extends TestCase
         $this->travel(31)->seconds();
     }
 
+    public function test_bootstrap_requires_existing_central_authority_and_audits_only_once(): void
+    {
+        DB::table('staff_factors')->delete();
+        try {
+            $this->security->prepareFirstFactor('actor', 'Demo-password-only');
+            $this->fail('Bootstrap must be disabled by default.');
+        } catch (HttpException $exception) {
+            $this->assertSame(403, $exception->getStatusCode());
+        }
+        config(['server.allow_first_staff_factor' => true]);
+        try {
+            $this->security->prepareFirstFactor('actor', 'Demo-password-only');
+            $this->fail('Existing invite permission alone must not qualify.');
+        } catch (HttpException $exception) {
+            $this->assertSame(403, $exception->getStatusCode());
+        }
+        DB::table('roles')->where('id', 'a')->update(['name' => 'central_admin']);
+        config(['server.role' => 'LOCAL']);
+        try {
+            $this->security->prepareFirstFactor('actor', 'Demo-password-only');
+            $this->fail('LOCAL must not enroll a factor.');
+        } catch (HttpException $exception) {
+            $this->assertSame(403, $exception->getStatusCode());
+        }
+        config(['server.role' => 'CLOUD']);
+        $this->travel(61)->seconds();
+        $encrypted = $this->security->prepareFirstFactor('actor', 'Demo-password-only');
+        $secret = Crypt::decryptString($encrypted);
+        $code = app(Google2FA::class)->oathTotp($secret, intdiv(now()->timestamp, 30));
+        try {
+            $this->security->bootstrapFirstFactor('actor', 'Demo-password-only', $encrypted, 'invalid');
+            $this->fail('Invalid OTP must not enroll a factor.');
+        } catch (HttpException $exception) {
+            $this->assertSame(403, $exception->getStatusCode());
+            $this->assertDatabaseCount('staff_factors', 0);
+        }
+        $this->security->bootstrapFirstFactor('actor', 'Demo-password-only', $encrypted, $code);
+        $this->assertDatabaseHas('staff_factors', ['user_id' => 'actor', 'secret' => $encrypted]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'staff.factor.bootstrapped',
+            'user_id' => 'actor', 'new_values' => '[]']);
+        $this->assertDatabaseCount('users', 2);
+        DB::table('staff_factors')->delete();
+        $this->expectException(HttpException::class);
+        $this->security->prepareFirstFactor('target', 'Demo-password-only');
+    }
+
+    public function test_bootstrap_command_refuses_noninteractive_use(): void
+    {
+        $this->artisan('staff:bootstrap-first-factor', [
+            'account' => '00000000-0000-4000-8000-000000000001', '--no-interaction' => true,
+        ])->assertExitCode(1);
+    }
+
     private function code(): string
     {
         return app(Google2FA::class)->oathTotp($this->secret, intdiv(now()->timestamp, 30));

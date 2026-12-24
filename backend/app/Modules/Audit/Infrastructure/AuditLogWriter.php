@@ -8,12 +8,18 @@ use Illuminate\Support\Str;
 /** Participates in the caller's default-connection transaction; never commits on its own. */
 class AuditLogWriter
 {
+    public function hasStaffFactorBootstrap(): bool
+    {
+        return DB::table('audit_logs')->where('action', 'staff.factor.bootstrapped')
+            ->lockForUpdate()->first(['id']) !== null;
+    }
+
     public function record(string $action, string $entity, string $id, array $values, ?string $actor = null, ?string $source = null): void
     {
         // Restrict event metadata before any SQL or exception can contain a submitted value.
         $allowed = match ($action) {
             'policy.submitted', 'policy.published' => [],
-            'staff.factor.invited', 'staff.factor.enrolled', 'staff.device.trusted',
+            'staff.factor.bootstrapped', 'staff.factor.invited', 'staff.factor.enrolled', 'staff.device.trusted',
             'staff.device.revoked', 'staff.factor.verified' => [],
             'foundation.connection.checked' => ['request_id', 'status'],
             'staff.created' => ['center_id', 'roles'],

@@ -8,6 +8,29 @@ use Illuminate\Support\Str;
 
 final class StaffSecurityStore
 {
+    /** يقفل الدور المركزي لتسلسل محاولات تأسيس العامل الأول. */
+    public function lockCentralRole(): ?string
+    {
+        return DB::table('roles')->where('name', 'central_admin')->lockForUpdate()->value('id');
+    }
+
+    public function hasRole(string $user, string $role): bool
+    {
+        return DB::table('user_roles')->where(['user_id' => $user, 'role_id' => $role])->exists();
+    }
+
+    public function hasEnrolledFactor(): bool
+    {
+        return DB::table('staff_factors')->whereNotNull('secret')->lockForUpdate()->first(['user_id']) !== null;
+    }
+
+    public function createFirstFactor(string $user, string $encrypted, int $step): void
+    {
+        DB::table('staff_factors')->insert([
+            'user_id' => $user, 'secret' => $encrypted, 'last_step' => $step, 'generation' => 1,
+        ]);
+    }
+
     public function staff(string $id): ?MedicalAccount
     {
         return MedicalAccount::query()->whereKey($id)->where('account_type', 'STAFF')
