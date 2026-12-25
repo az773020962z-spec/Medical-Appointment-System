@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:medical/core/security/password_content.dart';
+
 /// Validate in memory without storing credentials in a state or changing them.
 abstract final class PasswordChangeInput {
   static bool validCurrent(String value) =>
@@ -10,8 +12,7 @@ abstract final class PasswordChangeInput {
   static bool validNew({required String current, required String next}) =>
       next != current &&
       !next.contains('\u0000') &&
-      // Login's required rule rejects an entirely blank password.
-      !RegExp(r'^[ \t\n\r\x0B]*$').hasMatch(next) &&
+      hasPasswordContent(next) &&
       next.runes.length >= 15 &&
       utf8.encode(next).length <= 72;
 

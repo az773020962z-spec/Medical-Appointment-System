@@ -2,6 +2,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medical/features/profile/domain/password_change_input.dart';
 
 void main() {
+  test('rejects PCRE whitespace only and preserves meaningful spaces', () {
+    bool valid(String next) =>
+        PasswordChangeInput.validNew(current: 'a' * 15, next: next);
+    for (final blank in [
+      '\u00A0',
+      '\u0085',
+      '\u180E',
+      ' \t\u2003\u202F\u3000',
+    ]) {
+      expect(valid(blank * (15 ~/ blank.length)), isFalse);
+    }
+    expect(valid('\uFEFF' * 15), isTrue);
+    final raw = '\u00A0 س${' ' * 11}\u3000';
+    expect(valid(raw), isTrue);
+    expect(PasswordChangeInput.confirmed(raw, raw), isTrue);
+    expect(PasswordChangeInput.confirmed(raw, raw.trim()), isFalse);
+  });
+
   test('current password has no new minimum or trimming', () {
     for (final value in ['x', '𐐀' * 255]) {
       expect(PasswordChangeInput.validCurrent(value), isTrue);
