@@ -30,7 +30,8 @@ final class PatientRegistrationController extends Controller
             'full_name' => ['bail', 'required', 'string', 'max:150'],
             'phone' => ['bail', 'required', 'string', 'regex:'.self::PHONE],
             'password' => ['bail', 'required', 'string', 'min:15', function ($attribute, $value, $fail) {
-                if (strlen($value) > 72 || str_contains($value, "\0")) {
+                // نرفض الفراغات وحدها دون تغيير كلمة المرور التي ستُجزأ.
+                if (! preg_match('/\S/u', $value) || strlen($value) > 72 || str_contains($value, "\0")) {
                     $fail('كلمة المرور غير صالحة أو تتجاوز 72 بايت.');
                 }
             }, 'confirmed'],

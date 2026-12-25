@@ -98,6 +98,24 @@ final class PatientRegistrationTest extends TestCase
         }
     }
 
+    public function test_blank_passwords_are_not_registerable(): void
+    {
+        foreach ([' ', "\t", "\u{0085}", "\u{00a0}", "\u{180e}", "\u{2003}", "\u{202f}"] as $index => $space) {
+            $this->postJson(self::URL, $this->data('+96770000000'.$index, str_repeat($space, 15)))
+                ->assertUnprocessable()->assertJsonValidationErrors('password');
+        }
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_password_preserves_unicode_spaces_around_text(): void
+    {
+        $password = "\u{00a0}كلمة مرور تجريبية\u{2003}";
+        $input = $this->data(password: $password);
+        $this->postJson(self::URL, $input)->assertCreated();
+        $this->postJson('/api/v1/auth/login', ['phone' => $input['phone'], 'password' => $password])->assertOk();
+    }
+
     public function test_confirmation_must_match_exactly(): void
     {
         $data = $this->data();
