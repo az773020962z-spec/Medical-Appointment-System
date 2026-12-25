@@ -2,6 +2,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medical/features/authentication/domain/registration_input.dart';
 
 void main() {
+  test('rejects PCRE whitespace only and preserves meaningful spaces', () {
+    final valid = RegistrationInput.validPassword;
+    for (final blank in [
+      '\u00A0',
+      '\u0085',
+      '\u180E',
+      ' \t\u2003\u202F\u3000',
+    ]) {
+      expect(valid(blank * (15 ~/ blank.length)), isFalse);
+    }
+    expect(valid('\uFEFF' * 15), isTrue);
+    final raw = '\u00A0 س${' ' * 11}\u3000';
+    expect(valid(raw), isTrue);
+    expect(RegistrationInput.matches(raw, raw), isTrue);
+    expect(RegistrationInput.matches(raw, raw.trim()), isFalse);
+  });
+
   test('name limits count Unicode code points after trimming', () {
     expect(RegistrationInput.name('  أ  '), 'أ');
     expect(RegistrationInput.name('   '), isNull);
