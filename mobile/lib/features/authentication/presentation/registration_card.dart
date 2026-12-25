@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/widgets/password_strength_indicator.dart';
+
 import 'patient_login_style.dart';
 import 'registration_cubit.dart';
 import 'registration_state.dart';
@@ -87,11 +89,7 @@ class _RegistrationCardState extends State<RegistrationCard> {
             errorText: widget.state.errors[key],
             errorMaxLines: 6,
             helperMaxLines: 4,
-            helperText: phone
-                ? 'رقم يمني مكون من 9 أرقام يبدأ بـ 7'
-                : key == 'password'
-                ? '15 محرفًا على الأقل وبحد أقصى 72 بايت'
-                : null,
+            helperText: phone ? 'رقم يمني مكون من 9 أرقام يبدأ بـ 7' : null,
             helperStyle: PatientLoginStyle.helper.copyWith(
               color: PatientLoginStyle.secondaryText,
             ),
@@ -134,6 +132,8 @@ class _RegistrationCardState extends State<RegistrationCard> {
                 : null,
           ),
         ),
+        // التقدير إرشادي للحقل الأصلي فقط. يظل قبول التسجيل من مسؤولية Cubit.
+        if (key == 'password') PasswordStrengthIndicator(controller: _password),
         const SizedBox(height: 16),
       ],
     );
