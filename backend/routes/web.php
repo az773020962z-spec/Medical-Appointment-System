@@ -19,6 +19,8 @@ Route::controller(\App\Http\Controllers\StaffManagementController::class)->prefi
     Route::patch('/{employee}/role', 'updateRole')->name('staff.employees.role');
 });
 
+Route::get('/staff/policies', [\App\Http\Controllers\CenterCatalogController::class, 'policies'])->name('staff.policies');
+
 Route::controller(\App\Http\Controllers\CenterCatalogController::class)->prefix('staff/center-catalog')->group(function () {
     Route::get('/', 'index')->name('staff.catalog');
     Route::post('/departments', 'department')->name('staff.catalog.department');

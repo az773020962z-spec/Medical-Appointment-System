@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Application\StaffAdministration;
 use App\Modules\MasterData\Application\CenterCatalog;
 use App\Modules\MasterData\Infrastructure\EmployeeDirectory;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class StaffSessionController extends Controller
         return redirect()->route('staff.home');
     }
 
-    public function home(Request $request, CenterCatalog $catalog, EmployeeDirectory $employees)
+    public function home(Request $request, CenterCatalog $catalog, EmployeeDirectory $employees, StaffAdministration $staff)
     {
         $user = $request->user('staff');
         if (! $user || ! $user->is_active
@@ -37,7 +38,11 @@ class StaffSessionController extends Controller
             return $this->logout($request);
         }
 
-        return view('dashboard.home', ['staff' => $user, 'canManageCatalog' => $catalog->managedCenter($user) !== null]);
+        return view('dashboard.home', [
+            'staff' => $user,
+            'canManageEmployees' => $staff->managedCenter($user) !== null,
+            'canManageCatalog' => $catalog->managedCenter($user) !== null,
+        ]);
     }
 
     public function logout(Request $request)
