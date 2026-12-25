@@ -39,8 +39,27 @@ class SessionCubit extends Cubit<SessionState> {
     });
   }
 
+  String? _loginNotice;
+  String? get loginNotice => _loginNotice;
+
+  /// نغادر الحساب أولًا ثم نطلب دخولًا صريحًا عند انتهاء الجلسة أو تغيير الكلمة.
+  void requireLogin({required bool passwordChanged}) {
+    if (isClosed || state != SessionState.active) return;
+    _loginNotice = passwordChanged
+        ? 'تم تغيير كلمة المرور. سجّل الدخول بالكلمة الجديدة.'
+        : 'انتهت الجلسة. سجّل الدخول مجددًا.';
+    emit(SessionState.needsLogin);
+  }
+
+  /// تعذّر التحقق يختلف عن فشل حذف الرمز، ولكل حالة إجراء استرداد مستقل.
+  void sessionUnavailable({required bool cleanupFailed}) {
+    if (isClosed || state != SessionState.active) return;
+    emit(cleanupFailed ? SessionState.cleanupFailed : SessionState.unavailable);
+  }
+
   void finishLogin({required bool authenticated}) {
     if (!isClosed && state == SessionState.needsLogin) {
+      _loginNotice = null;
       emit(authenticated ? SessionState.active : SessionState.idle);
     }
   }
