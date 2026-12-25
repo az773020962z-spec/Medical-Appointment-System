@@ -1,5 +1,16 @@
 # Test Results
 
+## BE-02 · 2026-12-22 · PHASE-01
+
+فرع feat/phase01-be02-registration-integration، الأساس df294dbc8d62954e9f412d047a124c7409b8b368. Windows وPHP 8.2.12 وPHPUnit 11.5.58. استخدمت بيانات اصطناعية فقط.
+
+- من backend في testing وSQLite :memory: نجح php vendor/bin/phpunit --filter PatientRegistrationTest مع 10 اختبارات و134 تحققًا. نجح php vendor/bin/phpunit مع 34 اختبارًا و386 تحققًا. أظهر php artisan route:list --path=api/v1/auth -v المسارات الأربعة وحدودها. نجح composer validate --no-check-publish وpython deployment/scripts/check_architecture.py من الجذر للفحص المعماري.
+- MariaDB معزولة على loopback:34177 في مجلد بيانات جديد وحساب خاص بمخطط medical_setup_test_cloud فقط. تحقق database-v1.php cloud setup ثم audit من 122 تعريفًا و4 ترحيلات. في عمليتي PHP مستقلتين عبر HTTP Kernel مع تداخل الإدراج عادت 201 و409 PHONE_ALREADY_REGISTERED. قبل الدخول كان العدد users=1 وpatients=0 وpatient_accounts=0 وpersonal_access_tokens=0. الحساب PATIENT نشط. عادت Login وMe وLogout بحالة 200 ثم Me بحالة 401 ولم يبق رمز. أُوقف الخادم التجريبي. لم تُستخدم قواعد التشغيل.
+- نسخة مؤقتة من #10 مع ملفات #9 عند 34c6de3. نجح php vendor/bin/phpunit --filter PatientLoginTest مع 5 اختبارات و41 تحققًا تشمل الصلاحية المطلقة 86400 ثانية في testing أو تطوير CLOUD المفعّل. لا تغيير في سياسة الإنتاج.
+- #11 عند 50cee57. نجح flutter pub get --offline --enforce-lockfile وflutter test --no-pub مع 56 اختبارًا. نجح flutter analyze --no-pub في النسخة المعزولة. اختبر patient_session_entry_test.dart رفض الجلسة ومسحها والخروج الصريح عند الانقطاع. يثبت الاختبار أيضًا غياب طلب تلقائي عند الفتح قبل الضغط.
+- اختبار تكامل مؤقت إضافي خارج المستودع جمع ملفات BE-02 و#9 و#10 وخادم PHP محليًا على SQLite مؤقتة. أُرسل التسجيل من أداة الاختبار، ثم استخدم عميل #11 الفعلي HttpLoginTransport وApiPatientAuthRepository مع مخزن ذاكرة. بقيت الجلسة active بعد 86399 ثانية ثم signedOut مع مسح الرمز بعد 86401 ثانية. استُخدمت ساعة Laravel الاختبارية فقط. [التنسيق مع Flutter](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/11#issuecomment-7959818091).
+- لا يغطي الاختبار المشترك هاتفًا فعليًا أو تخزين الجهاز أو واجهة تسجيل Flutter أو الدخول التلقائي منها. هذه نتائج محلية. تُراجع نتيجة CI على رأس طلب BE-02 بصورة مستقلة.
+
 ## WEB-02 · 2026-12-20 · PHASE-01
 
 فرع feat/phase01-web02-staff-login، تغييرات محلية فوق 0ab59b4. نسخة معزولة، PHP 8.2.12 وPHPUnit 11.5.58 وSQLite في الذاكرة وبيانات اصطناعية.
