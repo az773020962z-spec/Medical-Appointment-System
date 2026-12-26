@@ -102,7 +102,8 @@ class StaffManagementTest extends TestCase
         DB::statement('CREATE TABLE policy_versions (id TEXT PRIMARY KEY, policy_id TEXT, scope_type TEXT, scope_id TEXT,
             version_number INTEGER, is_locked INTEGER, effective_from TEXT, effective_to TEXT, configuration TEXT, approved_by TEXT)');
         (require database_path('migrations/phase01/2026_12_23_000002_policy_reviews.php'))->up();
-        DB::table('users')->update(['account_type' => 'STAFF']);
+        $password = ' Synthetic-staff-phrase ';
+        DB::table('users')->update(['account_type' => 'STAFF', 'password' => \Illuminate\Support\Facades\Hash::make($password)]);
         $author = MedicalAccount::findOrFail('a');
         $reviewer = MedicalAccount::findOrFail('b');
         $url = '/staff/policies/reviews';
@@ -112,24 +113,26 @@ class StaffManagementTest extends TestCase
             DB::table('user_roles')->insert(['role_id' => $role, 'user_id' => $user]);
         }
         $this->get($url)->assertOk()->assertSee('payment_minutes');
-        $this->post($url, ['staff_totp_actor' => 'a'])->assertForbidden();
+        $this->post($url, ['staff_totp_actor' => 'a'])->assertSessionHasErrors('current_password');
+        $this->post($url, ['current_password' => trim($password)])->assertSessionHasErrors('current_password');
+        $this->assertDatabaseCount('policy_reviews', 0);
         config(['server.role' => 'LOCAL']);
         $this->get($url)->assertForbidden();
         config(['server.role' => 'CLOUD']);
-        $this->withoutMiddleware(\App\Http\Middleware\StaffSecurityGate::class);
-        $this->app['router']->pushMiddlewareToGroup('web', PolicyTestProof::class);
-        $system = ['policy_key' => 'payment_minutes', 'scope_type' => 'SYSTEM', 'locked' => 1,
+        $system = ['policy_key' => 'payment_minutes', 'scope_type' => 'SYSTEM', 'locked' => 1, 'current_password' => $password,
             'from' => now()->addDay()->toDateString(), 'to' => now()->addDays(3)->toDateString()];
         $this->post($url, array_replace($system, ['to' => $system['from']]))->assertSessionHasErrors('to');
         $this->post($url, $system + ['amount' => 999])->assertRedirect();
         $first = DB::table('policy_reviews')->first();
         $this->assertSame(5, $first->amount);
         $publish = $url.'/'.$first->id.'/publish';
-        $this->post($publish, ['confirm' => 1])->assertForbidden();
+        $this->post($publish, ['confirm' => 1, 'current_password' => $password])->assertForbidden();
         $this->actingAs($reviewer, 'staff')->get($url)->assertOk()->assertSee($publish);
-        $this->post($publish)->assertSessionHasErrors('confirm');
-        $this->post($publish, ['confirm' => 1])->assertRedirect();
-        $this->post($publish, ['confirm' => 1])->assertConflict();
+        $this->post($publish, ['confirm' => 1])->assertSessionHasErrors('current_password');
+        $this->post($publish, ['confirm' => 1, 'current_password' => trim($password)])->assertSessionHasErrors('current_password');
+        $this->post($publish, ['current_password' => $password])->assertSessionHasErrors('confirm');
+        $this->post($publish, ['confirm' => 1, 'current_password' => $password])->assertRedirect();
+        $this->post($publish, ['confirm' => 1, 'current_password' => $password])->assertConflict();
         $this->assertDatabaseHas('policy_versions', ['version_number' => 1, 'approved_by' => 'b']);
         $center = (string) \Illuminate\Support\Str::uuid();
         DB::table('medical_centers')->insert(['id' => $center, 'is_active' => true]);
@@ -137,13 +140,13 @@ class StaffManagementTest extends TestCase
         foreach ([$child, $system] as $data) {
             $this->actingAs($author, 'staff')->post($url, $data)->assertRedirect();
             $draft = DB::table('policy_reviews')->whereNull('published_version_id')->where('scope_type', $data['scope_type'])->value('id');
-            $this->actingAs($reviewer, 'staff')->post($url.'/'.$draft.'/publish', ['confirm' => 1])->assertSessionHasErrors('period');
+            $this->actingAs($reviewer, 'staff')->post($url.'/'.$draft.'/publish', ['confirm' => 1, 'current_password' => $password])->assertSessionHasErrors('period');
         }
         $this->assertDatabaseCount('policy_versions', 1);
         $next = array_replace($system, ['from' => $system['to'], 'to' => now()->addDays(4)->toDateString()]);
         $this->actingAs($author, 'staff')->post($url, $next)->assertRedirect();
         $last = DB::table('policy_reviews')->where('effective_from', $next['from'].' 00:00:00')->value('id');
-        $this->actingAs($reviewer, 'staff')->post($url.'/'.$last.'/publish', ['confirm' => 1])->assertRedirect();
+        $this->actingAs($reviewer, 'staff')->post($url.'/'.$last.'/publish', ['confirm' => 1, 'current_password' => $password])->assertRedirect();
         $this->assertDatabaseHas('policy_versions', ['version_number' => 2, 'approved_by' => 'b']);
         $this->assertDatabaseCount('policy_versions', 2);
         $this->assertDatabaseCount('audit_logs', 6);
@@ -193,15 +196,5 @@ class StaffManagementTest extends TestCase
         $this->actingAs($manager, 'staff')->patch('/staff/employees/'.$employee->id.'/role', ['role'=>'staff'])->assertRedirect();
         $this->actingAs($user, 'staff')->get('/staff/technical/errors')->assertForbidden();
         $this->assertDatabaseCount('audit_logs', 3);
-    }
-}
-
-class PolicyTestProof
-{
-    public function handle($request, $next)
-    {
-        $request->attributes->set('staff_totp_actor', $request->user('staff')->id);
-
-        return $next($request);
     }
 }

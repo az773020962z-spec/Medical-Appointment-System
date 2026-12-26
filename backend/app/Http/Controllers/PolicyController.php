@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Application\PolicyPublication;
 use App\Modules\Settings\Infrastructure\PolicyStore;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 final class PolicyController extends Controller
@@ -27,8 +28,12 @@ final class PolicyController extends Controller
     public function submit(Request $request)
     {
         $user = $request->user('staff');
-        abort_unless($this->workflow->allowed($user, 'policies.propose')
-            && $request->attributes->get('staff_totp_actor') === $user->id, 403);
+        abort_unless($this->workflow->allowed($user, 'policies.propose'), 403);
+        // نعيد إثبات هوية الموظف لهذه الكتابة دون منح صلاحية جديدة.
+        Validator::make(['current_password' => $request->request->all()['current_password'] ?? null],
+            ['current_password' => 'required|string|max:255|current_password:staff'], [
+                'current_password.*' => 'تحقق من كلمة المرور الحالية.',
+            ])->validate();
         $data = $request->validate([
             'policy_key' => ['required', 'string', Rule::in(array_keys(PolicyPublication::KEYS))],
             'scope_type' => 'required|in:SYSTEM,CENTER,DEPARTMENT,DOCTOR,SHIFT',
@@ -45,8 +50,12 @@ final class PolicyController extends Controller
     public function publish(Request $request, string $id)
     {
         $user = $request->user('staff');
-        abort_unless($this->workflow->allowed($user, 'policies.approve')
-            && $request->attributes->get('staff_totp_actor') === $user->id, 403);
+        abort_unless($this->workflow->allowed($user, 'policies.approve'), 403);
+        // نعيد إثبات هوية الموظف لهذه الكتابة دون منح صلاحية جديدة.
+        Validator::make(['current_password' => $request->request->all()['current_password'] ?? null],
+            ['current_password' => 'required|string|max:255|current_password:staff'], [
+                'current_password.*' => 'تحقق من كلمة المرور الحالية.',
+            ])->validate();
         $request->validate(['confirm' => 'accepted']);
         $this->workflow->approveAndPublish($user, $id);
 

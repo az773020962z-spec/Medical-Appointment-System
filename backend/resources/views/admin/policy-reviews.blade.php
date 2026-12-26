@@ -13,7 +13,7 @@
 <h1>السياسات والإصدارات</h1>
 <p>كل تعديل إصدار مستقل. لا تتغير الالتزامات السابقة. يسري النطاق الأخص ما لم يقفله نطاق أعلى.</p>
 @if(session('policy_status'))<p role="status">{{ session('policy_status') }}</p>@endif
-@if($errors->any())<p role="alert">{{ $errors->first('period') ?: 'راجع السياسة والنطاق والفترة وتأكيد الاعتماد.' }}</p>@endif
+@if($errors->any())<p role="alert">{{ $errors->first('current_password') ?: $errors->first('period') ?: 'راجع السياسة والنطاق والفترة وتأكيد الاعتماد.' }}</p>@endif
 <div class="workspace">
 <section>
 <h2>المراجعة وسجل النشر</h2>
@@ -32,7 +32,7 @@
         <form method="post" action="{{ route('staff.reviews.publish', $item->id) }}">
             @csrf
             <label><input type="checkbox" name="confirm" required> راجعت النطاق والقيمة وأثر القفل وفترة السريان.</label>
-            <label>رمز تطبيق المصادقة<input name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>
+            <label>كلمة المرور الحالية<input type="password" name="current_password" autocomplete="current-password" required></label>
             <button>اعتماد ونشر الإصدار</button>
         </form></details>
     @endif
@@ -57,7 +57,7 @@
     <label>من بداية يوم مستقبلي<input type="date" name="from" required value="{{ old('from') }}"></label>
     <label>حتى بداية يوم<input type="date" name="to" required value="{{ old('to') }}"></label>
     <label><input type="checkbox" name="locked" value="1" @checked(old('locked'))> قفل التجاوز في النطاقات الأدنى</label>
-    <label>رمز تطبيق المصادقة<input name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label>
+    <label>كلمة المرور الحالية<input type="password" name="current_password" autocomplete="current-password" required></label>
     <button>إرسال للمراجعة</button>
 </form>
 @endif
