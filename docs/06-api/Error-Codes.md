@@ -27,6 +27,8 @@ Status: Draft
 
 ### أخطاء المجال
 
+[التسجيل](Requests-Responses.md#be-02) يعيد 409 PHONE_ALREADY_REGISTERED لأي تعارض هاتف، و422 VALIDATION_FAILED، و429 TOO_MANY_ATTEMPTS مع Retry-After، و500 SERVER_ERROR لفشل الإنشاء. لا تستخدم هذه الأكواد لاستنتاج حالة الحساب أو نوعه.
+
 | رمز الخطأ | سبب إعادته |
 | --- | --- |
 | `CAPACITY_UNAVAILABLE` | السعة لم تعد متاحة |
