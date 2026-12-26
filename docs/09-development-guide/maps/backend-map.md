@@ -1,5 +1,24 @@
 # خريطة المجلدات الخلفية
 
+## مراجعة مستقلة مركزة لـ PR #15 عند ab8bbcf
+
+- راجع StaffManagementController.index وstore وupdateRole. كلها تحل نطاق الطلب من جلسة staff عبر StaffAdministration.center وmanagedCenter. يتحقق MedicalAccount.hasPermission وAuthorizationService.hasPermission من الصلاحيات الحالية، ثم يتحقق EmployeeDirectory.activeCenter من علاقة موظف نشط بمركز نشط. افتح نقطة الدخول مباشرة بعد سحب إحدى صلاحيتَي staff.manage وroles.manage وتوقع 403.
+- تحقق من أن EmployeeDirectory.page يقيد قائمة الموظفين بالمركز، وأن lockEmployee يقيد تحديث الدور بمعرف الموظف والمركز معًا. جرّب معرف موظف من مركز آخر وتوقع 404، ومرر center_id آخر عند الإنشاء وتحقق من بقاء السجل في مركز المنفذ. في CenterCatalogController.policies وPolicyStore.centerVersions راجع عدم اتباع center_id المرسل وعدم إظهار قيم الإعدادات أو إصدارات نطاق آخر.
+- راجع roleRules وStaffAdministration.updateRole. لا تقبل الكتابة إلا staff وtechnician. اختبر رفض center_admin وcentral_admin كأدوار جديدة، ورفض تغيير دور المنفذ وحساب يحمل دورًا محميًا. اختبر الحساب غير المخول ولو عرف الرابط. عندما يُعاد ترتيب الأدوار نفسها يجب ألا يضاف حدث تدقيق أو تتغير المجموعة.
+- افحص StaffAccessSeeder وAccountStore وAuditLogWriter. تحقق من أن إسناد staff أو technician لا يمنح صلاحيات إدارة أدوار، وأن تغيير مجموعة الأدوار وتسجيل الأثر ينجحان أو يتراجعان معًا. أعد طلبًا مصرحًا به ثم اطلب من الحساب المعدّل فتح المسار التقني بعد سحب صلاحية الفني لإثبات تطبيق التغيير في الجلسة القائمة.
+- الدليل المتاح 10 اختبارات و158 تحققًا على تسوية #15 ونجاح CI. تغطي StaffManagementTest الحالات الأساسية وتراجع التدقيق في StaffWorkflowTransactionTest. يستحسن أن يفحص المراجع رفض تعديل حساب إداري آخر ضمن المركز بصورة مباشرة، لأن الاختبار الحالي يستخدم طلب تعديل دور المنفذ نفسه، ثم يسجل قرار المراجعة على الرأس نفسه. لا يتطلب مسار هذا الطلب ترحيلات MFA أو تعديل قواعد التشغيل.
+
+## ملفات تسوية طلبات القبول
+
+| الطلب | التدفق والمسؤولية |
+|---|---|
+| #13 | routes/api.php يمرر طلب CLOUD إلى PatientSessionController.me وupdateProfile. القراءة تلحق الهاتف فقط عند include=phone، ويقفل UpdatePatientProfile.execute الحساب عبر AccountStore.lockActivePatient ويكتب الاسم عبر renamePatient ويسجل اسم الحقل في AuditLogWriter.record. PatientProfileTest يختبر الرفض والتدقيق. |
+| #14 | PatientSessionController.changePassword يتحقق من المدخلات قبل ChangePatientPassword.execute الذي يحدّث Hash ويلغي رموز الحساب داخل المعاملة. PatientLoginService.authenticate يصدر رمزًا بوقت انتهاء داخل قفل الحساب. PatientPasswordTest وPatientRegistrationTest يغطيان حدود المدخلات وUnicode وقبول كلمة المرور دون قص. |
+| #15 | تعارض هذا الرأس كان وثائقيًا. StaffManagementController يستقبل التعديلات، StaffAdministration يطبق نطاق المركز ومنع التعديل الذاتي ويدون التغيير، وCenterCatalogController.policies يعرض سجل المركز عبر PolicyStore. |
+| #16 | CentralDataController.write يطلب إثباتًا إضافيًا، ثم CentralData.allowed وsave وCentralDataStore تقيد الأدوار والبيانات المرجعية وتكتب الأثر. إثبات TOTP مؤجل ومسار الكتابة بحاجة إلى بديل معتمد. |
+| #17 | PolicyController.submit وpublish يستدعيان PolicyPublication.submit وapproveAndPublish. يحل PolicyStore.effective النطاق ويطبق القفل والنفاذ. يحتاج النشر إثبات التحقق البديل ومراجعة مخاطر ودليل أثر ورجوع بالإصدار. |
+| #18 | AuditLogWriter.record يمنع بيانات تدقيق خارج القائمة، وCenterCatalog يسجل أسماء الحقول دون قيمها، وbootstrap/app.php يمنع تمرير الحقول الحساسة في جلسة الخطأ. composer.lock يتضمن تصحيحات الأمان. تجارب MFA محفوظة عند 3082d1a. |
+
 ## PHASE-01 · دليل التجربة بحسب مرجع كل طلب
 
 الروابط لإصدارات مستقلة. لا تجمعها في بيئة التشغيل. للتجربة من backend شغّل php vendor/bin/phpunit --filter PatientPasswordTest أو StaffSecurityTest أو StaffManagementTest في فرعه مع SQLite :memory: فقط. افتح /staff/login على نسخة مختبر مجهزة، ثم /staff/home. لا توجد صلاحيات تلقائية لحسابات التشغيل.
