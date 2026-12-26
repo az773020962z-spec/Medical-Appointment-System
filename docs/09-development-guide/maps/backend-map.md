@@ -15,8 +15,8 @@
 | #13 | routes/api.php يمرر طلب CLOUD إلى PatientSessionController.me وupdateProfile. القراءة تلحق الهاتف فقط عند include=phone، ويقفل UpdatePatientProfile.execute الحساب عبر AccountStore.lockActivePatient ويكتب الاسم عبر renamePatient ويسجل اسم الحقل في AuditLogWriter.record. PatientProfileTest يختبر الرفض والتدقيق. |
 | #14 | PatientSessionController.changePassword يتحقق من المدخلات قبل ChangePatientPassword.execute الذي يحدّث Hash ويلغي رموز الحساب داخل المعاملة. PatientLoginService.authenticate يصدر رمزًا بوقت انتهاء داخل قفل الحساب. PatientPasswordTest وPatientRegistrationTest يغطيان حدود المدخلات وUnicode وقبول كلمة المرور دون قص. |
 | #15 | تعارض هذا الرأس كان وثائقيًا. StaffManagementController يستقبل التعديلات، StaffAdministration يطبق نطاق المركز ومنع التعديل الذاتي ويدون التغيير، وCenterCatalogController.policies يعرض سجل المركز عبر PolicyStore. |
-| #16 | CentralDataController.write يطلب إثباتًا إضافيًا، ثم CentralData.allowed وsave وCentralDataStore تقيد الأدوار والبيانات المرجعية وتكتب الأثر. إثبات TOTP مؤجل ومسار الكتابة بحاجة إلى بديل معتمد. |
-| #17 | PolicyController.submit وpublish يستدعيان PolicyPublication.submit وapproveAndPublish. يحل PolicyStore.effective النطاق ويطبق القفل والنفاذ. يحتاج النشر إثبات التحقق البديل ومراجعة مخاطر ودليل أثر ورجوع بالإصدار. |
+| #16 | CentralDataController.write يطلب إثباتًا إضافيًا، ثم CentralData.allowed وsave وCentralDataStore تقيد الأدوار والبيانات المرجعية وتكتب الأثر. يستخدم التحقق current_password:staff في POST وPATCH. يُستبعد الحقل من بيانات الكتابة، وتظل القراءة بصلاحياتها الحالية. |
+| #17 | PolicyController.submit وpublish يستدعيان PolicyPublication.submit وapproveAndPublish. يحل PolicyStore.effective النطاق ويطبق القفل والنفاذ. يتحقق submit وpublish من current_password:staff قبل تمرير بيانات العملية. يبقى منع اعتماد الإصدار من مقترحه. يظل دليل الأثر والرجوع بالإصدار ومصفوفة المخاطر ضمن القبول. |
 | #18 | AuditLogWriter.record يمنع بيانات تدقيق خارج القائمة، وCenterCatalog يسجل أسماء الحقول دون قيمها، وbootstrap/app.php يمنع تمرير الحقول الحساسة في جلسة الخطأ. composer.lock يتضمن تصحيحات الأمان. تجارب MFA محفوظة عند 3082d1a. |
 
 ## PHASE-01 · دليل التجربة بحسب مرجع كل طلب
