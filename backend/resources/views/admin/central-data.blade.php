@@ -34,7 +34,7 @@
 <label>الفئة<input name="category" maxlength="50" required></label>
 <label>الرمز<input name="code" maxlength="50" required></label>
 @endif
-<label>رمز تطبيق المصادقة<input name="otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required></label>
+<label>كلمة المرور الحالية<input type="password" name="current_password" autocomplete="current-password" required></label>
 <button>إضافة</button>
 </form>
 <section><h2>السجلات</h2>
@@ -48,7 +48,7 @@
 </strong>
 <label>الاسم<input name="{{ $field }}" value="{{ $row->$field }}" required></label>
 <label>الحالة<select name="is_active"><option value="1" @selected($row->is_active)>نشط</option><option value="0" @selected(!$row->is_active)>معطّل</option></select></label>
-<label>رمز تطبيق المصادقة<input name="otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required></label>
+<label>كلمة المرور الحالية<input type="password" name="current_password" autocomplete="current-password" required></label>
 <button>حفظ</button>
 </form>
 @empty<p>لا توجد سجلات.</p>@endforelse

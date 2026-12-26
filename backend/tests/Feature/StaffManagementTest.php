@@ -93,7 +93,8 @@ class StaffManagementTest extends TestCase
         $this->seed(StaffAccessSeeder::class);
         $role = DB::table('roles')->where('name', 'central_admin')->value('id');
         $this->assertSame(3, DB::table('role_permissions')->where('role_id', $role)->count());
-        DB::table('users')->where('id', 'a')->update(['account_type' => 'STAFF']);
+        $password = ' Synthetic-staff-phrase ';
+        DB::table('users')->where('id', 'a')->update(['account_type' => 'STAFF', 'password' => \Illuminate\Support\Facades\Hash::make($password)]);
         $this->actingAs(MedicalAccount::findOrFail('a'), 'staff');
         $base = '/staff/master-data/';
         foreach (['methods', 'accounts', 'references'] as $section) {
@@ -102,27 +103,26 @@ class StaffManagementTest extends TestCase
         }
         DB::table('user_roles')->insert(['role_id' => $role, 'user_id' => 'a']);
         $this->get($base.'methods')->assertOk();
-        $this->post($base.'methods', ['staff_totp_actor' => 'a'])->assertForbidden();
+        $this->post($base.'methods', ['staff_totp_actor' => 'a'])->assertSessionHasErrors('current_password');
+        $this->post($base.'methods', ['current_password' => trim($password)])->assertSessionHasErrors('current_password');
+        $this->assertDatabaseCount('payment_methods', 0);
         config(['server.role' => 'LOCAL']);
         $this->get($base.'methods')->assertForbidden();
         $this->post($base.'methods')->assertForbidden();
         config(['server.role' => 'CLOUD']);
-        // Isolate the data forms from the MFA gate tested separately in the security branch.
-        $this->withoutMiddleware(\App\Http\Middleware\StaffSecurityGate::class);
-        $this->app['router']->pushMiddlewareToGroup('web', CentralTestProof::class);
-        $this->post($base.'methods', ['name' => 'Wallet', 'method_type' => 'WALLET'])->assertSessionHasErrors();
-        $this->post($base.'methods', ['name' => 'Wallet', 'method_type' => 'WALLET', 'provider_code' => 'test'])->assertSessionHasNoErrors();
+        $this->post($base.'methods', ['current_password' => $password, 'name' => 'Wallet', 'method_type' => 'WALLET'])->assertSessionHasErrors();
+        $this->post($base.'methods', ['current_password' => $password, 'name' => 'Wallet', 'method_type' => 'WALLET', 'provider_code' => 'test'])->assertSessionHasNoErrors();
         $method = DB::table('payment_methods')->value('id');
-        $this->post($base.'accounts', ['account_name' => 'Test', 'payment_method_id' => $method,
+        $this->post($base.'accounts', ['current_password' => $password, 'account_name' => 'Test', 'payment_method_id' => $method,
             'account_number' => 'PRIVATE-DEMO'])->assertSessionHasNoErrors();
         $this->get($base.'accounts')->assertOk()->assertSee('Test')->assertDontSee('PRIVATE-DEMO');
-        $ref = ['category' => 'test', 'code' => 'a', 'label' => 'Initial'];
+        $ref = ['current_password' => $password, 'category' => 'test', 'code' => 'a', 'label' => 'Initial'];
         $this->post($base.'references', $ref)->assertSessionHasNoErrors();
         $this->post($base.'references', $ref)->assertSessionHasErrors();
         $id = DB::table('reference_values')->value('id');
         $url = $base.'references/'.$id;
-        $this->patch($url, ['code' => 'b', 'is_active' => 0, 'label' => 'Edited'])->assertSessionHasErrors();
-        $this->patch($url, ['is_active' => 0, 'label' => 'Edited'])->assertSessionHasNoErrors();
+        $this->patch($url, ['current_password' => $password, 'code' => 'b', 'is_active' => 0, 'label' => 'Edited'])->assertSessionHasErrors();
+        $this->patch($url, ['current_password' => $password, 'is_active' => 0, 'label' => 'Edited'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('reference_values', ['id' => $id, 'code' => 'a', 'label' => 'Edited', 'is_active' => 0]);
         $this->assertDatabaseCount('audit_logs', 4);
         $this->assertStringNotContainsString('PRIVATE-DEMO', DB::table('audit_logs')->pluck('new_values')->implode(''));
@@ -165,15 +165,5 @@ class StaffManagementTest extends TestCase
         $this->actingAs($manager, 'staff')->patch('/staff/employees/'.$employee->id.'/role', ['role'=>'staff'])->assertRedirect();
         $this->actingAs($user, 'staff')->get('/staff/technical/errors')->assertForbidden();
         $this->assertDatabaseCount('audit_logs', 3);
-    }
-}
-
-class CentralTestProof
-{
-    public function handle($request, $next)
-    {
-        $request->attributes->set('staff_totp_actor', 'a');
-
-        return $next($request);
     }
 }

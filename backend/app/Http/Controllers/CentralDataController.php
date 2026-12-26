@@ -37,7 +37,11 @@ final class CentralDataController extends Controller
     {
         $actor = $request->user('staff');
         abort_unless($this->data->allowed($actor, $section), 403);
-        abort_unless($request->attributes->get('staff_totp_actor') === $actor->id, 403);
+        // التحقق من كلمة المرور لهذه الكتابة بعد فحص صلاحية الموظف.
+        Validator::make(['current_password' => $request->request->all()['current_password'] ?? null],
+            ['current_password' => 'required|string|max:255|current_password:staff'], [
+                'current_password.*' => 'تحقق من كلمة المرور الحالية.',
+            ])->validate();
         $name = match ($section) {
             'methods' => 'name', 'accounts' => 'account_name', 'references' => 'label',
         };
@@ -52,7 +56,7 @@ final class CentralDataController extends Controller
                 'references' => ['category' => 'required|string|max:50', 'code' => 'required|string|max:50'],
             };
         }
-        $input = $request->except(['_token', '_method', 'otp']);
+        $input = $request->except(['_token', '_method', 'current_password']);
         if (array_diff_key($input, $rules)) {
             return back()->withErrors(['record' => 'لا يمكن تعديل هوية السجل.']);
         }
