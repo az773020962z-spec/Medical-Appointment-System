@@ -15,10 +15,8 @@
     <link rel="stylesheet"
           href="{{ asset('css/staff-login.css') }}">
 
-    @if(config('server.role') === 'CLOUD')
     <script src="{{ asset('js/staff-login.js') }}"
             defer></script>
-    @endif
 </head>
 
 <body>
@@ -112,7 +110,6 @@
                 </div>
             @endif
 
-            @if(config('server.role') === 'CLOUD')
             <form id="loginForm"
                 action="{{ route('staff.authenticate') }}"
                 method="POST">
@@ -237,16 +234,6 @@
                 </button>
 
             </form>
-            @else
-            <p role="status">يتطلب الدخول الكامل اتصالًا بالخادم المركزي. أثناء الانقطاع يلزم جهاز موثوق واعتماد مركزي ساري.</p>
-            @endif
-            @if(request()->cookie('staff_device'))
-            <form method="post" action="{{ route('staff.pin') }}">
-                @csrf
-                <label>رمز الجهاز الموثوق <input type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" required></label>
-                <button type="submit">فتح جلسة مقيدة</button>
-            </form>
-            @endif
 
 
             <div class="system-notice">
