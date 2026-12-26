@@ -1,5 +1,9 @@
 # Development Progress
 
+## صلاحيات الموظفين · 2026-12-23
+
+تحقق عرض الإدارة حسب نطاق المركز وتعدد الأدوار وعرض سجل إصدارات المركز للقراءة فقط. نُفذ حفظ الأدوار المتعددة وتدقيقها. ما زالت البيانات العامة ونشر السياسات وFR-AUTH-02 مفتوحة. راجع [الاستئناف](Codex-Handoff.md).
+
 ## BE-03 · 22 ديسمبر 2026 · PHASE-01
 
 نُشر [BE-02 في #12](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/12) بالمرجع 8659b9d91f7e7464bcb6d89ed0ca57cfaf1b44d1، ونجحت [فحوص GitHub الثلاثة](https://github.com/az773020962z-spec/Medical-Appointment-System/actions/runs/51119459611). يبقى الطلب مسودة لحين تسوية #10 ومراجعة الفرق مجددًا مقابل main. أُرسل [تسليم FL-02](https://github.com/az773020962z-spec/Medical-Appointment-System/pull/12#issuecomment-7960248006) لمطور Flutter. تسليم العقد لا يثبت قبول واجهة الهاتف.

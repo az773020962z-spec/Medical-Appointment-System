@@ -1,5 +1,13 @@
 # Test Results
 
+## حفظ مجموعة الأدوار · فرع feat/phase01-staff-access
+
+بعد تفعيل الاختيار المتعدد نجح php vendor/bin/phpunit على SQLite في الذاكرة مع 19 اختبارًا و228 تحققًا. نجح check_architecture.py. القراءة فقط لإصدارات المركز. لم تُجر مراجعة بصرية للشاشة.
+
+## صلاحيات الموظفين · 2026-12-23
+
+فرع feat/phase01-staff-access مستقل عن دفعات الهاتف، من main عند 9e3231b. نجح php vendor/bin/phpunit على SQLite في الذاكرة مع 19 اختبارًا و222 تحققًا ونجح python deployment/scripts/check_architecture.py. شمل StaffManagementTest اجتماع دورَي المدير والفني، وحماية دور المدير، وتطابق رابط الإدارة مع الطلب المباشر عند سحب إذن أو تعطيل المركز أو التوظيف. اختبر عزل إصدارات السياسات وغياب الإعدادات من الرد. لا اختبار بصري أو نشر لسياسات.
+
 ## BE-03 · 2026-12-22 · PHASE-01
 
 فرع feat/phase01-be03-patient-profile من 8659b9d. بيانات اصطناعية على Windows وPHP 8.2.12 وPHPUnit 11.5.58. [العقد](../06-api/Requests-Responses.md#be-03) و[الحالات](Test-Cases.md).
