@@ -28,6 +28,41 @@ class PatientLoginTest extends TestCase
         return MedicalAccount::findOrFail($id);
     }
 
+    public function test_patient_expiry_is_absolute_even_after_activity(): void
+    {
+        $this->freezeSecond();
+        $user = $this->account('+12025550110');
+        $start = now();
+        $token = $this->postJson('/api/v1/auth/login', [
+            'phone' => $user->phone, 'password' => 'example-password',
+        ])->assertOk()->json('data.access_token');
+
+        $this->assertTrue($user->tokens()->sole()->expires_at->equalTo($start->copy()->addDay()));
+        $this->travelTo($start->copy()->addSeconds(86399));
+        $this->withToken($token)->getJson('/api/v1/auth/me')->assertOk();
+        Auth::forgetGuards();
+        $this->travelTo($start->copy()->addSeconds(86401));
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized()
+            ->assertJsonPath('error_code', 'UNAUTHENTICATED');
+        Auth::forgetGuards();
+        $this->postJson('/api/v1/auth/logout')->assertUnauthorized();
+        $this->travelBack();
+    }
+
+    public function test_only_opted_in_cloud_development_gets_expiry_outside_testing(): void
+    {
+        $user = $this->account('+12025550111');
+        foreach ([['cloud', false, false], ['cloud', true, true], ['production', true, false]] as [$env, $enabled, $expires]) {
+            $this->app['env'] = $env;
+            config(['auth.patient_development' => $enabled]);
+            $this->postJson('/api/v1/auth/login', [
+                'phone' => $user->phone, 'password' => 'example-password',
+            ])->assertOk();
+            $this->assertSame($expires, $user->tokens()->latest('id')->firstOrFail()->expires_at !== null);
+        }
+        $this->assertNull(config('sanctum.expiration'));
+    }
+
     public function test_patient_can_read_account_and_revoke_only_the_current_token(): void
     {
         $user = $this->account('+967700000001');
