@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
+        android:fullBackupContent="@xml/session_backup_rules"
+        android:dataExtractionRules="@xml/session_extraction_rules"
         android:label="medical"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

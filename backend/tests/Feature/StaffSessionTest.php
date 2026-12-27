@@ -43,8 +43,11 @@ class StaffSessionTest extends TestCase
         $this->post('/staff/login')->assertStatus(429);
     }
 
-    public function test_only_an_active_employee_can_start_and_end_a_staff_session(): void
+    #[\PHPUnit\Framework\Attributes\TestWith(['LOCAL'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['CLOUD'])]
+    public function test_only_an_active_employee_can_start_and_end_a_staff_session(string $role): void
     {
+        config(['server.role' => $role]);
         DB::statement('CREATE TABLE users (id TEXT PRIMARY KEY, username TEXT, password TEXT, is_active INTEGER, full_name TEXT)');
         DB::statement('CREATE TABLE employees (user_id TEXT, center_id TEXT, employment_status TEXT)');
         DB::statement('CREATE TABLE medical_centers (id TEXT, is_active INTEGER)');

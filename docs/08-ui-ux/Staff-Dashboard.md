@@ -2,7 +2,11 @@
 
 ## PHASE-01 · feat/phase01-central-master-data
 
-مسارات GET وPOST ثم PATCH /{id} تحت /staff/master-data/ لأقسام methods وaccounts وreferences. الصلاحيات بالترتيب payment_methods.manage وcollection_accounts.manage وreference_values.manage مع توظيف ومركز فعالين. لا منح تلقائي. الهوية ثابتة والتعديل للاسم والحالة فقط دون حذف. يلزم تحديد الدور المركزي وخادم الكتابة قبل التفعيل.
+مسارات GET وPOST ثم PATCH /{id} تحت /staff/master-data/ لأقسام methods وaccounts وreferences. الصلاحيات بالترتيب payment_methods.manage وcollection_accounts.manage وreference_values.manage مع توظيف ومركز فعالين. لا منح تلقائي. الهوية ثابتة والتعديل للاسم والحالة فقط دون حذف. الكتابة مرجعها CLOUD، وتحتاج الصلاحية الصريحة للعملية وكلمة المرور الحالية. لا إسناد تلقائي لدور central_admin.
+
+## PHASE-01 · feat/phase01-audit-guards
+
+تقييد بيانات أحداث Audit حسب نوعها ورفض المفاتيح الزائدة والحمولات المتداخلة. لا تغيير للشاشات. يلزم تعريف الحدث قبل إضافة كاتب جديد. يبقى إثبات العمل المحلي أثناء الانقطاع ضمن نطاق القبول المعتمد. أُجّلت تقنيات PIN المرتبط بالأجهزة وMFA وTOTP وإدارة الأجهزة الموثوقة المتقدمة.
 
 ## حالة التنفيذ في فرع صلاحيات الموظف
 
