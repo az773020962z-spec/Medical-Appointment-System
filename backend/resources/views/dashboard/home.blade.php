@@ -14,6 +14,9 @@
 @if($canManageEmployees)
     <p><a href="{{ route('staff.employees') }}">إدارة الموظفين</a></p>
 @endif
+@foreach($centralSections as $section => $info)
+    <p><a href="{{ route('central.index', $section) }}">{{ $info[1] }}</a></p>
+@endforeach
 @if($canManageCatalog)
     <p><a href="{{ route('staff.policies') }}">إصدارات سياسات المركز</a></p>
     <p><a href="{{ route('staff.catalog') }}">الأقسام والغرف</a></p>

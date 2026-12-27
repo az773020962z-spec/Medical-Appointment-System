@@ -32,3 +32,10 @@ Route::controller(\App\Http\Controllers\PolicyController::class)->prefix('staff/
     Route::post('/', 'submit')->name('staff.reviews.submit');
     Route::post('/{id}/publish', 'publish')->whereUuid('id')->name('staff.reviews.publish');
 });
+
+Route::controller(\App\Http\Controllers\CentralDataController::class)
+    ->prefix('staff/master-data/{section}')->where(['section' => 'methods|accounts|references'])->group(function () {
+        Route::get('/', 'index')->name('central.index');
+        Route::post('/', 'store')->name('central.store');
+        Route::patch('/{id}', 'update')->name('central.update');
+    });
