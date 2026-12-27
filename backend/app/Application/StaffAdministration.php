@@ -25,11 +25,19 @@ class StaffAdministration
 
     public function center(?MedicalAccount $actor): string
     {
-        abort_unless($actor?->hasPermission('staff.manage') && $actor->hasPermission('roles.manage'), 403);
-        $id = $this->employees->activeCenter($actor->id);
+        $id = $this->managedCenter($actor);
         abort_unless($id, 403);
 
         return $id;
+    }
+
+    public function managedCenter(?MedicalAccount $actor): ?string
+    {
+        if (! $actor?->hasPermission('staff.manage') || ! $actor->hasPermission('roles.manage')) {
+            return null;
+        }
+
+        return $this->employees->activeCenter($actor->id);
     }
 
     public function listing(string $center): array
@@ -49,28 +57,40 @@ class StaffAdministration
             DB::transaction(function () use ($data, $center, $actor) {
                 $user = $this->accounts->createStaff($data['full_name'], $data['username'], $data['phone'], Hash::make($data['password']));
                 $employee = $this->employees->create($user, $center, $data['job_title']);
-                $this->accounts->assignRole($user, $this->roleId($data['role']));
-                $this->audit->record('staff.created', 'employee', $employee, ['center_id' => $center, 'role' => $data['role']], $actor);
+                $roles = (array) $data['role'];
+                foreach ($roles as $role) {
+                    $this->accounts->assignRole($user, $this->roleId($role));
+                }
+                $this->audit->record('staff.created', 'employee', $employee, ['center_id' => $center, 'roles' => $roles], $actor);
             }, 3);
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['username' => 'تعذّر إنشاء سجل فريد. تحقق من اسم المستخدم والهاتف.']);
         }
     }
 
-    public function updateRole(string $center, string $actor, string $employee, string $role): void
+    public function updateRole(string $center, string $actor, string $employee, string|array $role): void
     {
         DB::transaction(function () use ($actor, $employee, $center, $role) {
             $target = $this->employees->lockEmployee($center, $employee);
             abort_unless($target, 404);
             $assigned = $this->accounts->assignedRoles($target->user_id);
             abort_if($assigned->diff(array_keys(self::ROLES))->isNotEmpty(), 403);
-            $id = $this->roleId($role);
-            if ($assigned->count() === 1 && $assigned->has($id)) {
+            abort_if($target->user_id === $actor, 403);
+            $roles = collect((array) $role)->unique()->sort()->values();
+            abort_if($roles->isEmpty() || $roles->diff(array_keys(self::ROLES))->isNotEmpty(), 422);
+            $ids = $roles->map(fn ($name) => $this->roleId($name));
+            $removed = $assigned->keys()->diff($ids);
+            $added = $ids->diff($assigned->keys());
+            if ($removed->isEmpty() && $added->isEmpty()) {
                 return;
             }
-            $this->accounts->removeRoles($target->user_id, $assigned->keys());
-            $this->accounts->assignRole($target->user_id, $id);
-            $this->audit->record('staff.role.updated', 'employee', $employee, ['center_id' => $center, 'role' => $role], $actor);
+            $this->accounts->removeRoles($target->user_id, $removed);
+            foreach ($added as $id) {
+                $this->accounts->assignRole($target->user_id, $id);
+            }
+            $this->audit->record('staff.role.updated', 'employee', $employee, [
+                'center_id' => $center, 'before' => $assigned->values()->all(), 'after' => $roles->all(),
+            ], $actor);
         }, 3);
     }
 

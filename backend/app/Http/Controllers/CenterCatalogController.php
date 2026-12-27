@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Modules\MasterData\Application\CenterCatalog;
+use App\Modules\Settings\Infrastructure\PolicyStore;
 use Illuminate\Http\Request;
 
 class CenterCatalogController extends Controller
@@ -22,6 +23,14 @@ class CenterCatalogController extends Controller
         $center = $this->center($request);
 
         return view('admin.center-catalog', $this->catalog->listing($center));
+    }
+
+    public function policies(Request $request, PolicyStore $policies)
+    {
+        $versions = $policies->centerVersions($this->center($request));
+
+        return response()->view('admin.policy-versions', compact('versions'))
+            ->header('Cache-Control', 'no-store');
     }
 
     public function department(Request $request)

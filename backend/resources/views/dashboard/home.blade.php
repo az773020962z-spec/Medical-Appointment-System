@@ -8,10 +8,11 @@
 @if($staff->hasPermission('technical.errors.view'))
     <p><a href="{{ route('staff.technical.errors') }}">أخطاء التشغيل</a></p>
 @endif
-@if($staff->hasPermission('staff.manage') && $staff->hasPermission('roles.manage'))
+@if($canManageEmployees)
     <p><a href="{{ route('staff.employees') }}">إدارة الموظفين</a></p>
 @endif
 @if($canManageCatalog)
+    <p><a href="{{ route('staff.policies') }}">إصدارات سياسات المركز</a></p>
     <p><a href="{{ route('staff.catalog') }}">الأقسام والغرف</a></p>
 @endif
 <form method="post" action="{{ route('staff.logout') }}">@csrf<button type="submit">تسجيل الخروج</button></form>
