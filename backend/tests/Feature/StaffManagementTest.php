@@ -9,8 +9,9 @@ use Tests\TestCase;
 
 class StaffManagementTest extends TestCase
 {
-    public function test_manager_can_create_and_change_staff_only_inside_their_center(): void
+    protected function setUp(): void
     {
+        parent::setUp();
         config(['app.key' => 'base64:'.base64_encode(random_bytes(32)), 'server.role' => 'LOCAL']);
         foreach ([
             'medical_centers (id TEXT PRIMARY KEY, is_active INTEGER)',
@@ -36,6 +37,62 @@ class StaffManagementTest extends TestCase
             DB::table('permissions')->insert(['id' => $name, 'name' => $name]);
             DB::table('role_permissions')->insert(['role_id' => 'admin', 'permission_id' => $name]);
         }
+    }
+
+    public function test_combined_permissions_and_center_scope_match_dashboard_and_direct_requests(): void
+    {
+        $manager = MedicalAccount::findOrFail('a');
+        $this->actingAs($manager, 'staff');
+        $this->get('/staff/home')->assertOk()->assertSee(route('staff.employees'))->assertDontSee(route('staff.technical.errors'));
+        DB::table('user_roles')->insert(['user_id' => 'a', 'role_id' => DB::table('roles')->where('name', 'technician')->value('id')]);
+        $this->get('/staff/home')->assertOk()->assertSee(route('staff.employees'))->assertSee(route('staff.technical.errors'));
+        $this->get('/staff/technical/errors')->assertOk();
+        $this->get('/staff/employees')->assertOk()->assertDontSee('manager-b');
+        $this->patch('/staff/employees/emp-a/role', ['role' => 'staff'])->assertForbidden();
+
+        DB::table('medical_centers')->where('id', 'a')->update(['is_active' => false]);
+        $this->assertManagementDenied();
+        DB::table('medical_centers')->where('id', 'a')->update(['is_active' => true]);
+        DB::table('employees')->where('user_id', 'a')->update(['employment_status' => 'INACTIVE']);
+        $this->assertManagementDenied();
+        DB::table('employees')->where('user_id', 'a')->update(['employment_status' => 'ACTIVE']);
+        DB::table('role_permissions')->where('permission_id', 'roles.manage')->delete();
+        $this->assertManagementDenied();
+        $this->assertDatabaseCount('audit_logs', 0);
+        $this->assertDatabaseCount('user_roles', 2);
+    }
+
+    public function test_policy_history_only_exposes_center_metadata_to_its_active_manager(): void
+    {
+        DB::statement('CREATE TABLE policies (id TEXT, name TEXT)');
+        DB::statement('CREATE TABLE policy_versions (id TEXT, policy_id TEXT, scope_id TEXT, scope_type TEXT,
+            version_number INTEGER, effective_from TEXT, effective_to TEXT, configuration TEXT)');
+        foreach (['a', 'b', 'global'] as $key) {
+            DB::table('policies')->insert(['id' => $key, 'name' => 'Policy-'.$key]);
+            DB::table('policy_versions')->insert(['id' => $key, 'policy_id' => $key, 'scope_id' => $key,
+                'scope_type' => $key === 'global' ? 'SYSTEM' : 'CENTER', 'configuration' => 'private-config',
+                'version_number' => 1, 'effective_from' => '2026-01-01']);
+        }
+        $url = '/staff/policies';
+        $this->get($url)->assertForbidden();
+        $this->actingAs(MedicalAccount::findOrFail('b'), 'staff')->get($url)->assertForbidden();
+        $this->actingAs(MedicalAccount::findOrFail('a'), 'staff')->get($url.'?center_id=b')
+            ->assertOk()->assertSee('Policy-a')->assertDontSee('Policy-b')->assertDontSee('Policy-global')
+            ->assertDontSee('private-config')->assertHeaderContains('Cache-Control', 'no-store');
+        DB::table('medical_centers')->where('id', 'a')->update(['is_active' => false]);
+        $this->get($url)->assertForbidden();
+    }
+
+    private function assertManagementDenied(): void
+    {
+        $this->get('/staff/home')->assertOk()->assertDontSee(route('staff.employees'));
+        $this->get('/staff/employees')->assertForbidden();
+        $this->post('/staff/employees', [])->assertForbidden();
+        $this->patch('/staff/employees/emp-a/role', ['role' => 'staff'])->assertForbidden();
+    }
+
+    public function test_manager_can_create_and_change_staff_only_inside_their_center(): void
+    {
         $this->get('/staff/employees')->assertForbidden();
         $manager = MedicalAccount::findOrFail('a');
         $this->actingAs($manager, 'staff');
@@ -50,12 +107,18 @@ class StaffManagementTest extends TestCase
         $this->assertSame('a', $employee->center_id);
         $this->assertStringStartsWith('EMP-', $employee->employee_number);
         $this->patch('/staff/employees/emp-b/role', ['role'=>'staff'])->assertNotFound();
+        $url = '/staff/employees/'.$employee->id.'/role';
+        $this->patch($url, ['role' => ['staff', 'center_admin']])->assertSessionHasErrors('role.1');
+        $this->patch($url, ['role' => ['staff', 'technician']])->assertRedirect();
+        $this->patch($url, ['role' => ['technician', 'staff']])->assertRedirect();
+        $this->assertSame(2, DB::table('user_roles')->where('user_id', $user->id)->count());
+        $this->assertDatabaseCount('audit_logs', 2);
         $this->post('/staff/logout');
         $this->post('/staff/login', ['username'=>'test-tech', 'password'=>$payload['password']])->assertRedirect(route('staff.home'));
         $this->get('/staff/technical/errors')->assertOk();
         $this->get('/staff/employees')->assertForbidden();
         $this->actingAs($manager, 'staff')->patch('/staff/employees/'.$employee->id.'/role', ['role'=>'staff'])->assertRedirect();
         $this->actingAs($user, 'staff')->get('/staff/technical/errors')->assertForbidden();
-        $this->assertDatabaseCount('audit_logs', 2);
+        $this->assertDatabaseCount('audit_logs', 3);
     }
 }

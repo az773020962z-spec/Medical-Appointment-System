@@ -24,19 +24,29 @@ class StaffManagementController extends Controller
         $data = $request->validate([
             ...StaffAccountRules::creation(checkUnique: true),
             'job_title' => 'required|string|max:100',
-            'role' => ['required', Rule::in(array_keys(StaffAdministration::ROLES))],
+            ...$this->roleRules($request),
         ]);
         $this->staff->create($center, $request->user('staff')->id, $data);
 
         return to_route('staff.employees')->with('status', 'تم إنشاء حساب الموظف.');
     }
 
+    private function roleRules(Request $request): array
+    {
+        $allowed = Rule::in(array_keys(StaffAdministration::ROLES));
+
+        return is_array($request->input('role'))
+            ? ['role' => ['required', 'array', 'list', 'min:1', 'max:'.count(StaffAdministration::ROLES)],
+                'role.*' => ['required', 'string', 'distinct', $allowed]]
+            : ['role' => ['required', 'string', $allowed]];
+    }
+
     public function updateRole(Request $request, string $employee)
     {
         $center = $this->staff->center($request->user('staff'));
-        $role = $request->validate(['role' => ['required', Rule::in(array_keys(StaffAdministration::ROLES))]])['role'];
+        $role = $request->validate($this->roleRules($request))['role'];
         $this->staff->updateRole($center, $request->user('staff')->id, $employee, $role);
 
-        return to_route('staff.employees')->with('status', 'تم حفظ الدور.');
+        return to_route('staff.employees')->with('status', 'تم حفظ الأدوار.');
     }
 }
