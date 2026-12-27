@@ -9,7 +9,7 @@
 |أفهم المشروع|[الفكرة](01-project-initiation/Project-Overview.md)|[النطاق](01-project-initiation/Project-Scope.md) و[القرارات](12-decisions/Decision-Log.md)|
 |أدرس وحدة|[حالة الوحدات](09-development-guide/Modules-Guide.md)|[مالك الكتابة](03-architecture/Data-Ownership.md) و[الاعتماديات](03-architecture/Module-Dependencies.md)|
 |أبرمج شاشة|[فهرس التصاميم والحالات](08-ui-ux/Screen-Navigator.html#ux)|[المهام الناقصة](08-ui-ux/Screen-Navigator.html#review16) و[Flutter](../mobile/README.md) أو [Blade](09-development-guide/maps/backend-map.md)|
-|أنفذ API|[المسارات المسجلة](09-development-guide/maps/api-map.md)|[عقد المريض](06-api/Patient-Login.md) و[التصميم المستهدف](06-api/API-Endpoints.md)|
+|أنفذ API|[المسارات المسجلة](09-development-guide/maps/api-map.md)|[دخول المريض](06-api/Patient-Login.md) و[تسجيل BE-02](06-api/Requests-Responses.md#be-02) و[التصميم المستهدف](06-api/API-Endpoints.md)|
 |أضيف ملفًا أو أعدّله|[توزيع المسؤوليات](09-development-guide/File-Placement-Guide%20%281%29.md)|[الشجرة](09-development-guide/Project-Structure.md) و[الطبقات](03-architecture/Module-Design-Guide.md)|
 |أضيف ترحيلًا|[التجهيز والترقية](09-development-guide/Fresh-Clone.md)|[مرجع المخطط](../database/schema/README.md) واختبار القاعدتين المعزولتين|
 |أختبر وظيفة|[معايير القبول](10-testing/Acceptance-Criteria.md)|[النتائج وحدودها](10-testing/Test-Results.md)|
