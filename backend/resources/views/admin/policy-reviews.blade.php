@@ -42,6 +42,7 @@
 <div class="workspace">
 <section>
 <h2>المراجعة وسجل النشر</h2>
+<p>كل تعديل للسياسة عملية إدارية حساسة تتطلب مراجعة مستقلة وتأكيد الأثر وكلمة المرور الحالية قبل النشر.</p>
 @forelse($reviews as $item)
 <article>
     <strong>{{ $item->name }} · {{ $item->amount }}</strong>
@@ -58,7 +59,7 @@
         <details><summary>مراجعة واعتماد النشر</summary>
         <form method="post" action="{{ route('staff.reviews.publish', $item->id) }}">
             @csrf
-            <label><input type="checkbox" name="confirm" required> راجعت النطاق والقيمة وأثر القفل وفترة السريان.</label>
+            <label><input type="checkbox" name="confirm" required> راجعت القيمة والنطاق وفترة السريان وأثر القفل والالتزامات قبل النشر.</label>
             <label>كلمة المرور الحالية<input type="password" name="current_password" autocomplete="current-password" required></label>
             <button>اعتماد ونشر الإصدار</button>
         </form></details>
