@@ -19,7 +19,17 @@ final class PolicyController extends Controller
         $approve = $this->workflow->allowed($user, 'policies.approve');
         abort_unless($propose || $approve, 403);
 
+        $context = Validator::make($request->query(), [
+            'policy_key' => ['sometimes', 'required', Rule::in(array_keys(PolicyPublication::KEYS))],
+            'scope_type' => 'required_with:policy_key|in:SYSTEM,CENTER,DEPARTMENT,DOCTOR,SHIFT',
+            'scope_id' => 'nullable|uuid',
+        ])->validate();
+        $effective = isset($context['policy_key'])
+            ? $this->workflow->effective($context['policy_key'], $context['scope_type'], $context['scope_id'] ?? null)
+            : null;
+
         return response()->view('admin.policy-reviews', [
+            'effective' => $effective, 'context' => $context,
             'reviews' => $store->reviews(), 'keys' => PolicyPublication::KEYS, 'user' => $user->id,
             'propose' => $propose, 'approve' => $approve,
         ])->header('Cache-Control', 'no-store');
@@ -41,6 +51,7 @@ final class PolicyController extends Controller
             'from' => 'required|date_format:Y-m-d|after:today',
             'to' => 'required|date_format:Y-m-d|after:from',
             'locked' => 'sometimes|boolean',
+            'restore_version_id' => 'nullable|uuid',
         ]);
         $this->workflow->submit($user, $data);
 

@@ -55,12 +55,26 @@ final class PolicyStore
         return $selected;
     }
 
+    public function publishedVersion(string $id): ?object
+    {
+        return DB::table('policy_versions as v')->join('policies as p', 'p.id', '=', 'v.policy_id')
+            ->where('v.id', $id)->first(['v.*', 'p.policy_key']);
+    }
+
     public function reviews()
     {
         return DB::table('policy_reviews as r')->join('policies as p', 'r.policy_id', '=', 'p.id')
             ->leftJoin('policy_versions as v', 'r.published_version_id', '=', 'v.id')
+            ->select(['r.*', 'p.name', 'p.policy_key', 'v.version_number'])
+            ->selectSub(DB::table('appointments as a')
+                ->join('policy_versions as prior', 'a.policy_version_id', '=', 'prior.id')
+                ->whereColumn('prior.policy_id', 'r.policy_id')
+                ->whereColumn('prior.scope_type', 'r.scope_type')
+                ->where(fn ($scope) => $scope->whereColumn('prior.scope_id', 'r.scope_id')
+                    ->orWhere(fn ($system) => $system->whereNull('prior.scope_id')->whereNull('r.scope_id')))
+                ->selectRaw('COUNT(*)'), 'retained_commitments')
             ->orderByDesc('r.submitted_at')->orderBy('r.id')
-            ->paginate(20, ['r.*', 'p.name', 'p.policy_key', 'v.version_number']);
+            ->paginate(20);
     }
 
     public function submit(array $row, string $key, string $name): string

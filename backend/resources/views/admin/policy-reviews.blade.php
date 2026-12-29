@@ -13,7 +13,32 @@
 <h1>السياسات والإصدارات</h1>
 <p>كل تعديل إصدار مستقل. لا تتغير الالتزامات السابقة. يسري النطاق الأخص ما لم يقفله نطاق أعلى.</p>
 @if(session('policy_status'))<p role="status">{{ session('policy_status') }}</p>@endif
-@if($errors->any())<p role="alert">{{ $errors->first('current_password') ?: $errors->first('period') ?: 'راجع السياسة والنطاق والفترة وتأكيد الاعتماد.' }}</p>@endif
+@if($errors->any())<p role="alert">{{ $errors->first('current_password') ?: $errors->first('restore_version_id') ?: $errors->first('period') ?: 'راجع السياسة والنطاق والفترة وتأكيد الاعتماد.' }}</p>@endif
+<section>
+<h2>السياسة السارية الآن</h2>
+<form method="get" action="{{ route('staff.reviews') }}">
+    <label>السياسة<select name="policy_key" required>
+        @foreach($keys as $key => $definition)
+            <option value="{{ $key }}" @selected(($context['policy_key'] ?? '') === $key)>{{ $definition[0] }}</option>
+        @endforeach
+    </select></label>
+    <label>النطاق<select name="scope_type" required>
+        @foreach(['SYSTEM'=>'النظام','CENTER'=>'المركز','DEPARTMENT'=>'القسم','DOCTOR'=>'الطبيب','SHIFT'=>'استثناء الوردية'] as $scope => $title)
+            <option value="{{ $scope }}" @selected(($context['scope_type'] ?? '') === $scope)>{{ $title }}</option>
+        @endforeach
+    </select></label>
+    <label>معرّف النطاق عدا النظام<input name="scope_id" dir="ltr" value="{{ $context['scope_id'] ?? '' }}"></label>
+    <button>عرض السياسة السارية</button>
+</form>
+@if($effective)
+    <p>القيمة {{ json_decode($effective->configuration, true)[$context['policy_key']] ?? 'غير متاحة' }}
+        · الإصدار {{ $effective->version_number }} · النطاق {{ $effective->scope_type }}
+        <bdi>{{ $effective->scope_id }}</bdi> · النفاذ <bdi>{{ $effective->effective_from }}</bdi>
+        · {{ $effective->is_locked ? 'مقفل' : 'غير مقفل' }}</p>
+@elseif(isset($context['policy_key']))
+    <p role="status">لا يوجد إصدار سارٍ لهذا السياق.</p>
+@endif
+</section>
 <div class="workspace">
 <section>
 <h2>المراجعة وسجل النشر</h2>
@@ -23,8 +48,10 @@
     <span>{{ $item->is_locked ? 'مقفل' : 'قابل للتجاوز المقيد' }}</span>
     <p>{{ $item->scope_type }} <bdi>{{ $item->scope_id }}</bdi></p>
     <p><bdi>{{ $item->effective_from }}</bdi> ← <bdi>{{ $item->effective_to ?? 'مفتوح' }}</bdi></p>
+    <p>الحجوزات المرتبطة بإصدارات هذه السياسة في النطاق نفسه: {{ $item->retained_commitments }}.
+        تبقى مرتبطة بإصداراتها. يطبّق الإصدار الجديد عند حسم السياسة للالتزامات الجديدة بعد النفاذ.</p>
     @if($item->version_number)
-        إصدار {{ $item->version_number }} · {{ $item->effective_from > now()->toDateTimeString() ? 'مجدول' : ($item->effective_to && $item->effective_to <= now()->toDateTimeString() ? 'منتهي' : 'سارٍ') }}
+        إصدار {{ $item->version_number }} · <bdi>{{ $item->published_version_id }}</bdi> · {{ $item->effective_from > now()->toDateTimeString() ? 'مجدول' : ($item->effective_to && $item->effective_to <= now()->toDateTimeString() ? 'منتهي' : 'سارٍ') }}
     @elseif($item->author_id === $user || ! $approve)
         بانتظار مراجع مستقل
     @else
@@ -54,6 +81,10 @@
         @endforeach
     </select></label>
     <label>معرّف النطاق عدا النظام<input name="scope_id" dir="ltr" value="{{ old('scope_id') }}" placeholder="UUID"></label>
+    <label>الرجوع إلى إصدار معتمد سابقًا (اختياري)
+        <input name="restore_version_id" dir="ltr" value="{{ old('restore_version_id') }}" placeholder="UUID">
+    </label>
+    <p>الرجوع يمر بالمراجعة والنشر كإصدار جديد. تبقى الالتزامات السابقة على إصداراتها.</p>
     <label>من بداية يوم مستقبلي<input type="date" name="from" required value="{{ old('from') }}"></label>
     <label>حتى بداية يوم<input type="date" name="to" required value="{{ old('to') }}"></label>
     <label><input type="checkbox" name="locked" value="1" @checked(old('locked'))> قفل التجاوز في النطاقات الأدنى</label>

@@ -101,6 +101,7 @@ class StaffManagementTest extends TestCase
         DB::statement('CREATE TABLE policies (id TEXT PRIMARY KEY, policy_key TEXT UNIQUE, name TEXT)');
         DB::statement('CREATE TABLE policy_versions (id TEXT PRIMARY KEY, policy_id TEXT, scope_type TEXT, scope_id TEXT,
             version_number INTEGER, is_locked INTEGER, effective_from TEXT, effective_to TEXT, configuration TEXT, approved_by TEXT)');
+        DB::statement('CREATE TABLE appointments (id TEXT PRIMARY KEY, policy_version_id TEXT NOT NULL)');
         (require database_path('migrations/phase01/2026_12_23_000002_policy_reviews.php'))->up();
         $password = ' Synthetic-staff-phrase ';
         DB::table('users')->update(['account_type' => 'STAFF', 'password' => \Illuminate\Support\Facades\Hash::make($password)]);
@@ -157,6 +158,29 @@ class StaffManagementTest extends TestCase
         $this->assertSame(2, $store->effective('payment_minutes', $path, $first->effective_to)->version_number);
         $this->assertNull($store->effective('payment_minutes', $path, $next['to'].' 00:00:00'));
         $this->get($url)->assertOk()->assertSee('مجدول');
+        $query = $url.'?policy_key=payment_minutes&scope_type=CENTER&scope_id='.$center;
+        $this->get($query)->assertOk()->assertSee('لا يوجد إصدار سارٍ لهذا السياق.');
+        $this->travelTo(now()->parse($first->effective_from));
+        $this->get($query)->assertOk()->assertSee('القيمة 5')->assertSee('الإصدار 1')->assertSee('النطاق SYSTEM')
+            ->assertSee($first->effective_from);
+
+        $published = DB::table('policy_versions')->where('version_number', 1)->first();
+        DB::table('appointments')->insert(['id' => 'historic-booking', 'policy_version_id' => $published->id]);
+        $restore = array_replace($system, [
+            'locked' => 0,
+            'restore_version_id' => $published->id,
+            'from' => $next['to'],
+            'to' => now()->addDays(6)->toDateString(),
+        ]);
+        $this->actingAs($author, 'staff')->post($url, $restore)->assertRedirect();
+        $draft = DB::table('policy_reviews')->where('effective_from', $restore['from'].' 00:00:00')->first();
+        $this->assertSame(1, $draft->is_locked);
+        $this->actingAs($reviewer, 'staff')->get($url)->assertOk()
+            ->assertSee('الحجوزات المرتبطة بإصدارات هذه السياسة في النطاق نفسه: 1');
+        $this->post($url.'/'.$draft->id.'/publish', ['confirm' => 1, 'current_password' => $password])->assertRedirect();
+        $this->assertDatabaseHas('policy_versions', ['version_number' => 3, 'is_locked' => 1]);
+        $this->assertEquals($published, DB::table('policy_versions')->where('id', $published->id)->first());
+        $this->assertDatabaseHas('appointments', ['id' => 'historic-booking', 'policy_version_id' => $published->id]);
     }
 
     public function test_central_permissions_are_separate_and_audit_excludes_account_numbers(): void

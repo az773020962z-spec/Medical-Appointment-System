@@ -35,6 +35,12 @@ final class PolicyPublication
             && $this->employees->activeCenter($actor->id) !== null;
     }
 
+    /** تعرض السياسة المطبقة الآن بعد حل مسار الوراثة والقفل. */
+    public function effective(string $key, string $scope, ?string $id): ?object
+    {
+        return $this->store->effective($key, $this->catalog->policyPath($scope, $id), now()->toDateTimeString());
+    }
+
     public function submit(MedicalAccount $actor, array $input): void
     {
         DB::transaction(function () use ($actor, $input) {
@@ -43,10 +49,21 @@ final class PolicyPublication
             [$name, $amount] = self::KEYS[$key];
             $scope = $input['scope_id'] ?? null;
             $this->catalog->policyPath($input['scope_type'], $scope);
+            $locked = (bool) ($input['locked'] ?? false);
+            if (isset($input['restore_version_id'])) {
+                // يستعيد المقترح القيمة والقفل من إصدار معتمد لنفس السياسة والنطاق.
+                $prior = $this->store->publishedVersion($input['restore_version_id']);
+                $previous = $prior ? json_decode($prior->configuration, true) : [];
+                if (! $prior || $prior->policy_key !== $key || $prior->scope_type !== $input['scope_type']
+                    || $prior->scope_id !== $scope || ($previous[$key] ?? null) !== $amount) {
+                    throw ValidationException::withMessages(['restore_version_id' => 'اختر إصدارًا معتمدًا سابقًا لنفس السياسة والنطاق وبقيمة معتمدة.']);
+                }
+                $locked = (bool) $prior->is_locked;
+            }
             $id = $this->store->submit([
                 'author_id' => $actor->id, 'scope_type' => $input['scope_type'], 'scope_id' => $scope,
                 'effective_from' => $input['from'].' 00:00:00', 'effective_to' => empty($input['to']) ? null : $input['to'].' 00:00:00',
-                'is_locked' => (bool) ($input['locked'] ?? false), 'amount' => $amount,
+                'is_locked' => $locked, 'amount' => $amount,
             ], $key, $name);
             $this->audit->record('policy.submitted', 'policy_review', $id, [], $actor->id);
         });
