@@ -95,6 +95,7 @@ final class PatientRegistrationTest extends TestCase
         }
         foreach ([str_repeat('م', 15), str_repeat('م', 36), str_repeat('x', 72)] as $i => $password) {
             $this->postJson(self::URL, $this->data('+96770000000'.$i, $password))->assertCreated();
+            $this->postJson('/api/v1/auth/login', ['phone' => '+96770000000'.$i, 'password' => $password])->assertOk();
         }
     }
 
