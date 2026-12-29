@@ -1,5 +1,13 @@
 # Staff Dashboard
 
+### #17 · السياسات
+
+من لوحة الموظفين إلى /staff/policies/reviews لاقتراح إصدار بنطاق ومعرّف وفترة مستقبلية وقفل. يؤكد موظف آخر النشر بعد مراجعة الأثر وإثبات العامل الإضافي. لا يستبدل ذلك عرض المركز /staff/policies. الترحيل التجريبي في migrations/phase01 متاح للمختبر فقط. ليس جاهزًا للإنتاج.
+
+## PHASE-01 · feat/phase01-policy-versions
+
+تعرض /staff/policies أسماء السياسات المتاحة من النظام والمركز وسجل المركز فقط. فحص فترة [البداية، النهاية) يميّز التداخل والقفل دون عرض configuration. لا يشكل الفحص تصريح تجاوز أو نشر. يلزم تحديد مفاتيح السياسات وقيمها وصاحب الاعتماد حسب المخاطر وسلطة النشر بين الخادمين.
+
 ## PHASE-01 · feat/phase01-central-master-data
 
 مسارات GET وPOST ثم PATCH /{id} تحت /staff/master-data/ لأقسام methods وaccounts وreferences. الصلاحيات بالترتيب payment_methods.manage وcollection_accounts.manage وreference_values.manage مع توظيف ومركز فعالين. لا منح تلقائي. الهوية ثابتة والتعديل للاسم والحالة فقط دون حذف. الكتابة مرجعها CLOUD، وتحتاج الصلاحية الصريحة للعملية وكلمة المرور الحالية. لا إسناد تلقائي لدور central_admin.

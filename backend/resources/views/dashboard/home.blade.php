@@ -8,6 +8,9 @@
 @if($staff->hasPermission('technical.errors.view'))
     <p><a href="{{ route('staff.technical.errors') }}">أخطاء التشغيل</a></p>
 @endif
+@if(app(\App\Application\PolicyPublication::class)->allowed($staff, 'policies.propose') || app(\App\Application\PolicyPublication::class)->allowed($staff, 'policies.approve'))
+    <p><a href="{{ route('staff.reviews') }}">السياسات المركزية والاعتماد</a></p>
+@endif
 @if($canManageEmployees)
     <p><a href="{{ route('staff.employees') }}">إدارة الموظفين</a></p>
 @endif

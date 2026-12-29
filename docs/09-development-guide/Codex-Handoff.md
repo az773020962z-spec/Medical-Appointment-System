@@ -2,6 +2,10 @@
 
 ## BE-04 · بعد دمج #13 و#15
 
+## PHASE-01 · feat/phase01-policy-versions
+
+تعرض /staff/policies أسماء السياسات المتاحة من النظام والمركز وسجل المركز فقط. فحص فترة [البداية، النهاية) يميّز التداخل والقفل دون عرض configuration. لا يشكل الفحص تصريح تجاوز أو نشر. يلزم تحديد مفاتيح السياسات وقيمها وصاحب الاعتماد حسب المخاطر وسلطة النشر بين الخادمين.
+
 ## PHASE-01 · feat/phase01-central-master-data
 
 مسارات GET وPOST ثم PATCH /{id} تحت /staff/master-data/ لأقسام methods وaccounts وreferences. الصلاحيات بالترتيب payment_methods.manage وcollection_accounts.manage وreference_values.manage مع توظيف ومركز فعالين. لا منح تلقائي. الهوية ثابتة والتعديل للاسم والحالة فقط دون حذف. الكتابة مرجعها CLOUD، وتحتاج الصلاحية الصريحة للعملية وكلمة المرور الحالية. لا إسناد تلقائي لدور central_admin.

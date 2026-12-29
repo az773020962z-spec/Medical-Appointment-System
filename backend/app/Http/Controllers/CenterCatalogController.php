@@ -27,9 +27,22 @@ class CenterCatalogController extends Controller
 
     public function policies(Request $request, PolicyStore $policies)
     {
-        $versions = $policies->centerVersions($this->center($request));
+        $center = $this->center($request);
+        $choices = $policies->availablePolicies($center);
+        $versions = $policies->centerVersions($center);
+        $schedule = null;
+        if ($request->has('policy')) {
+            $data = $request->validate([
+                'policy' => ['required', 'string', 'max:36'],
+                'from' => ['required', 'date_format:Y-m-d'],
+                'to' => ['nullable', 'date_format:Y-m-d', 'after:from'],
+            ]);
+            abort_unless($choices->has($data['policy']), 404);
+            $schedule = $policies->centerSchedule($center, $data['policy'], $data['from'].' 00:00:00',
+                isset($data['to']) ? $data['to'].' 00:00:00' : null);
+        }
 
-        return response()->view('admin.policy-versions', compact('versions'))
+        return response()->view('admin.policy-versions', compact('versions', 'choices', 'schedule'))
             ->header('Cache-Control', 'no-store');
     }
 
