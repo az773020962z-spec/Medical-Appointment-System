@@ -14,6 +14,16 @@ class StaffAccessSeeder extends Seeder
             foreach (['staff', 'technician'] as $name) {
                 DB::table('roles')->upsert(['id' => (string) Str::uuid(), 'name' => $name], ['name'], ['name']);
             }
+            if (config('server.role') === 'CLOUD') {
+                DB::table('roles')->upsert(['id' => (string) Str::uuid(), 'name' => 'central_admin'], ['name'], ['name']);
+                $role = DB::table('roles')->where('name', 'central_admin')->value('id');
+                foreach (['payment_methods.manage', 'collection_accounts.manage', 'reference_values.manage'] as $permission) {
+                    DB::table('permissions')->upsert(['id' => (string) Str::uuid(), 'name' => $permission], ['name'], ['name']);
+                    DB::table('role_permissions')->upsert([
+                        'role_id' => $role, 'permission_id' => DB::table('permissions')->where('name', $permission)->value('id'),
+                    ], ['role_id', 'permission_id'], ['permission_id']);
+                }
+            }
             $name = 'technical.errors.view';
             DB::table('permissions')->upsert(['id' => (string) Str::uuid(), 'name' => $name], ['name'], ['name']);
             DB::table('role_permissions')->upsert([
