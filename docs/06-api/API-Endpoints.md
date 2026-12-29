@@ -1,6 +1,6 @@
 # API Endpoints
 
-**دليل تصميم.** يضم فرع BE-03 على CLOUD مسارات register وlogin وme وlogout وprofile تحت /api/v1/auth. راجع [العقد](Patient-Login.md) و[الجرد الفعلي](../09-development-guide/maps/api-map.md). لا تستدعِ بقية العناوين اعتمادًا على هذا الجدول وحده.
+**دليل تصميم.** يضم فرع BE-04 على CLOUD مسارات register وlogin وme وlogout وprofile وchange-password تحت /api/v1/auth. راجع [العقد](Patient-Login.md) و[الجرد الفعلي](../09-development-guide/maps/api-map.md). لا تستدعِ بقية العناوين اعتمادًا على هذا الجدول وحده.
 
 Status: Draft
 
@@ -25,7 +25,7 @@ Status: Draft
 | POST | `/auth/logout` | تسجيل الخروج |
 | GET | `/auth/me` | [القراءة الحالية](Patient-Login.md) · [خيار الهاتف للقراءة](Requests-Responses.md#be-03) |
 | PATCH | `/auth/profile` | [تعديل الاسم فقط · BE-03](Requests-Responses.md#be-03) |
-| POST | `/auth/change-password` | تغيير كلمة المرور |
+| POST | `/auth/change-password` | [تغيير كلمة المرور · BE-04 على CLOUD](Requests-Responses.md#be-04) |
 
 ### MOD-02 — المرضى والمستفيدون
 
