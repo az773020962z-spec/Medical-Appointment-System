@@ -11,7 +11,11 @@ class PasswordChangeCard extends StatefulWidget {
     super.key,
     required this.repository,
     required this.onSessionResult,
+    this.onBusy,
   });
+
+  /// نبلّغ شاشة الحساب بحالة الطلب فقط كي تمنع الحفظ والخروج المتزامنين.
+  final ValueChanged<bool>? onBusy;
   final PasswordRepository repository;
   final ValueChanged<PasswordOutcome> onSessionResult;
   @override
@@ -44,8 +48,10 @@ class _PasswordChangeCardState extends State<PasswordChangeCard> {
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => PasswordCubit(widget.repository),
     child: BlocConsumer<PasswordCubit, PasswordState>(
-      listenWhen: (old, s) => old.busy && !s.busy,
+      listenWhen: (old, s) => old.busy != s.busy,
       listener: (_, s) {
+        widget.onBusy?.call(s.busy);
+        if (s.busy) return;
         final outcome = s.result!.outcome;
         if (outcome != PasswordOutcome.invalid) {
           for (final field in fields) {
