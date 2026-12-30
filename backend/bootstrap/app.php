@@ -22,6 +22,7 @@ $app = RoleApplication::configure(basePath: dirname(__DIR__))
     })
 
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['account_number', 'password', 'password_confirmation', 'current_password']);
         $exceptions->report(TechnicalErrorLog::capture(...));
         //
     })

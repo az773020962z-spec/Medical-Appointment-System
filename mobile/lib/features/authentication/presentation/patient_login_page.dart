@@ -4,9 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../domain/patient_auth_repository.dart';
+import '../domain/patient_registration_repository.dart';
 import 'login_cubit.dart';
 import 'login_state.dart';
 import 'patient_login_style.dart';
+import 'registration_card.dart';
+import 'registration_cubit.dart';
+import 'registration_state.dart';
 
 /// The caller owns navigation and retains the original destination across retries.
 class PatientLoginPage extends StatelessWidget {
@@ -46,6 +50,16 @@ class _LoginFormState extends State<_LoginForm> {
   final _phone = TextEditingController();
   final _password = TextEditingController();
   bool _hidden = true;
+  bool _registering = false;
+  void _select(bool register) {
+    FocusScope.of(context).unfocus();
+    _password.clear();
+    setState(() {
+      _hidden = true;
+      _registering = register;
+    });
+  }
+
   Timer? _cooldown;
 
   @override
@@ -71,7 +85,7 @@ class _LoginFormState extends State<_LoginForm> {
   }
 
   void _submit() {
-    if (_cooldown != null) return;
+    if (_cooldown != null || _registering) return;
     FocusScope.of(context).unfocus();
     context.read<LoginCubit>().submit(
       phone: _phone.text,
@@ -80,12 +94,40 @@ class _LoginFormState extends State<_LoginForm> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocConsumer<LoginCubit, LoginState>(
+  Widget build(BuildContext context) {
+    final repo = widget.page.repository;
+    if (repo is! PatientRegistrationRepository) return _content(null);
+    return BlocProvider(
+      create: (_) => RegistrationCubit(repo as PatientRegistrationRepository),
+      child: BlocConsumer<RegistrationCubit, RegistrationState>(
+        listener: (_, state) {
+          if (state.phase == RegistrationPhase.authenticated) {
+            widget.page.onAuthenticated();
+          }
+          if (state.phase == RegistrationPhase.loginRequired && _registering) {
+            _phone.clear();
+            _select(false);
+          }
+        },
+        builder: (_, state) => _content(state),
+      ),
+    );
+  }
+
+  Widget _content(
+    RegistrationState? registration,
+  ) => BlocConsumer<LoginCubit, LoginState>(
     listener: _listen,
     builder: (context, state) {
       final busy = state is LoginSubmitting;
       final result = state is LoginCompleted ? state.result : null;
-      final locked = busy || result is LoginSucceeded;
+      final locked =
+          busy ||
+          result is LoginSucceeded ||
+          registration?.phase == RegistrationPhase.submitting ||
+          registration?.phase == RegistrationPhase.authenticated;
+      final created = registration?.phase == RegistrationPhase.loginRequired;
+      final register = _registering && !created;
       final page = widget.page;
       final scaffold = Scaffold(
         backgroundColor: PatientLoginStyle.background,
@@ -143,7 +185,7 @@ class _LoginFormState extends State<_LoginForm> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'أهلاً بك',
+                          register ? 'إنشاء حساب جديد' : 'أهلاً بك',
                           textAlign: TextAlign.center,
                           style: PatientLoginStyle.title.copyWith(
                             color: PatientLoginStyle.deepNavy,
@@ -151,7 +193,9 @@ class _LoginFormState extends State<_LoginForm> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'سجّل دخولك لتأكيد موعدك ومتابعة حجوزاتك',
+                          register
+                              ? 'أنشئ حسابك لتأكيد مواعيدك ومتابعتها بسهولة'
+                              : 'سجّل دخولك لتأكيد موعدك ومتابعة حجوزاتك',
                           textAlign: TextAlign.center,
                           style: PatientLoginStyle.description.copyWith(
                             color: PatientLoginStyle.primaryDark,
@@ -162,7 +206,31 @@ class _LoginFormState extends State<_LoginForm> {
                           _notice(message, error: false),
                         ],
                         const SizedBox(height: 16),
-                        _card(state, result, locked),
+                        if (registration != null && !created) ...[
+                          _tabs(register, locked || _cooldown != null),
+                          const SizedBox(height: 16),
+                        ],
+                        if ((register || created) &&
+                            registration?.message != null) ...[
+                          _notice(registration!.message!, error: !created),
+                          const SizedBox(height: 12),
+                        ],
+                        if (register)
+                          RegistrationCard(state: registration!)
+                        else
+                          _card(
+                            state,
+                            result,
+                            locked || (created && registration!.waiting),
+                          ),
+                        if (register)
+                          TextButton(
+                            onPressed: locked ? null : () => _select(false),
+                            child: Text(
+                              'لديك حساب بالفعل؟ تسجيل الدخول',
+                              style: _link,
+                            ),
+                          ),
                         const SizedBox(height: 16),
                         Wrap(
                           alignment: WrapAlignment.center,
@@ -194,6 +262,44 @@ class _LoginFormState extends State<_LoginForm> {
       return PopScope(canPop: !locked, child: scaffold);
     },
   );
+
+  Widget _tabs(bool register, bool locked) {
+    Widget tab(bool value, String label) {
+      final selected = register == value;
+      return Expanded(
+        child: Semantics(
+          selected: selected,
+          child: TextButton(
+            style: TextButton.styleFrom(
+              backgroundColor: selected
+                  ? PatientLoginStyle.deepNavy
+                  : Colors.transparent,
+              disabledForegroundColor: selected
+                  ? Colors.white
+                  : PatientLoginStyle.secondaryText,
+              foregroundColor: PatientLoginStyle.secondaryText,
+              minimumSize: const Size(0, 44),
+              textStyle: PatientLoginStyle.button,
+            ),
+            onPressed: selected || locked ? null : () => _select(value),
+            child: Text(label, textAlign: TextAlign.center),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: PatientLoginStyle.borderSubtle),
+      ),
+      child: Row(
+        children: [tab(false, 'تسجيل الدخول'), tab(true, 'إنشاء حساب')],
+      ),
+    );
+  }
 
   static final _link = PatientLoginStyle.button.copyWith(
     color: PatientLoginStyle.primaryDark,

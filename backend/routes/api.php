@@ -9,6 +9,7 @@ Route::middleware(CloudApi::class)->prefix('v1/auth')->controller(PatientSession
     Route::post('register', PatientRegistrationController::class)->middleware('throttle:patient-register');
     Route::post('login', 'login')->middleware('throttle:patient-login');
     Route::get('me', 'me');
+    Route::post('change-password', 'changePassword');
     Route::patch('profile', 'updateProfile');
     Route::post('logout', 'logout');
 });

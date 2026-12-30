@@ -30,6 +30,21 @@ class StaffWorkflowTransactionTest extends TestCase
         DB::table('medical_centers')->insert(['id' => 'center', 'is_active' => true]);
     }
 
+    public function test_audit_rejects_unexpected_secret_fields_and_nested_payloads(): void
+    {
+        $writer = app(\App\Modules\Audit\Infrastructure\AuditLogWriter::class);
+        foreach ([['password' => 'private'], ['token' => 'private'], ['pin_hash' => 'private'],
+            ['fields' => [['password' => 'private']]], ['fields' => ['secret' => 'private']]] as $data) {
+            try {
+                $writer->record('patient.profile.updated', 'user', 'id', $data);
+                $this->fail('Unexpected metadata accepted');
+            } catch (\InvalidArgumentException $exception) {
+                $this->assertStringNotContainsString('private', $exception->getMessage());
+            }
+        }
+        $this->assertDatabaseCount('audit_logs', 0);
+    }
+
     public function test_failed_bootstrap_audit_rolls_back_accounts_employees_roles_and_permissions(): void
     {
         DB::unprepared("CREATE TRIGGER reject_audit BEFORE INSERT ON audit_logs BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END");
