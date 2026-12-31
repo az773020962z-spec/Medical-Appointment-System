@@ -39,3 +39,6 @@ Route::controller(\App\Http\Controllers\CentralDataController::class)
         Route::post('/', 'store')->name('central.store');
         Route::patch('/{id}', 'update')->name('central.update');
     });
+
+Route::get('/staff/service-prices', [\App\Http\Controllers\ServicePriceController::class, 'index'])->name('staff.service-prices');
+Route::post('/staff/service-prices', [\App\Http\Controllers\ServicePriceController::class, 'store'])->name('staff.service-prices.store');
