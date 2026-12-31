@@ -30,6 +30,11 @@ class EmployeeDirectory
             ->where('c.is_active', true)->value('c.id');
     }
 
+    public function soleActiveCenter(string $center): bool
+    {
+        return DB::table('medical_centers')->pluck('id')->all() === [$center];
+    }
+
     public function page(string $center): LengthAwarePaginator
     {
         return DB::table('employees as e')->join('users as u', 'u.id', '=', 'e.user_id')

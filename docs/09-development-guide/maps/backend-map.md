@@ -1,5 +1,14 @@
 # خريطة المجلدات الخلفية
 
+## PHASE-02 · تجربة دليل الأطباء
+
+على فرع الدفعة الوظيفية، شغّل Laravel بدور CLOUD على مختبر يحتوي سجلات اصطناعية واترك بيانات التشغيل خارج التجربة. افحص GET /api/v1/departments وGET /api/v1/specialties، ثم GET /api/v1/doctors?search=Demo&page=1&per_page=20. استورد [مجموعة Postman](../../06-api/Medical-Appointment.postman_collection.json) واضبط عنوان CLOUD ومعرفات الطبيب والتخصص والقسم من المختبر. اعرض تفاصيل الطبيب والخدمات وتحقق من نص السعر بمنزلتين وحالة 422 للترقيم غير الصحيح.
+
+يمر الطلب من CloudApi إلى DoctorDirectoryRequest عند البحث ثم DoctorDirectoryController وDoctorDirectory. تحدد الاستعلامات الطبيب والموظف والمركز النشط وتضمِن مطابقة القسم لمركز الطبيب. تضبط API Resources الحقول العامة. يقرأ services السعر الساري من doctor_services وservice_prices. ما زالت الأسعار الهرمية في FR-MDM-03 قائمة. تدعم MariaDB أصلًا منع تداخل فترات السعر، وتتطلب كتابة الإصدارات دفعة مستقلة داخل هذا العمل.
+
+نجح DoctorDirectoryTest على SQLite المعزولة مع اختبار واحد و24 تحققًا. نجح فحص المعمارية وPint. لم تُشغّل طلبات Postman على خادم مختبري في هذه الجولة. بقيت كتابة سجلات المرضى والتفويض بانتظار حسم حالات التفويض ومرجعية ملكية الملف.
+
+
 ## مراجعة مستقلة مركزة لـ PR #15 عند ab8bbcf
 
 - راجع StaffManagementController.index وstore وupdateRole. كلها تحل نطاق الطلب من جلسة staff عبر StaffAdministration.center وmanagedCenter. يتحقق MedicalAccount.hasPermission وAuthorizationService.hasPermission من الصلاحيات الحالية، ثم يتحقق EmployeeDirectory.activeCenter من علاقة موظف نشط بمركز نشط. افتح نقطة الدخول مباشرة بعد سحب إحدى صلاحيتَي staff.manage وroles.manage وتوقع 403.
