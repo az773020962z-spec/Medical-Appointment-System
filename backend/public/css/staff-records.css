@@ -1,0 +1,29 @@
+.records-shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; background: #f4f8f9; }
+.records-sidebar { padding: var(--space-lg) var(--space-md); background: var(--navy); color: white; }
+.records-sidebar strong { display: block; padding-block-end: var(--space-lg); }
+.records-sidebar a { display: block; padding: 11px; color: #cbd5e1; text-decoration: none; }
+.records-sidebar a[aria-current] { color: var(--mint); background: #17333c; border-radius: var(--radius-md); }
+.records-content { min-width: 0; }
+.records-topbar { padding: var(--space-md) var(--space-lg); background: var(--surface); border-bottom: 1px solid var(--border); }
+.records-content main { padding: var(--space-lg); }
+.records-path { color: var(--text-secondary); margin: 0; }
+.records-content h1 { font-size: var(--font-page-title); margin: var(--space-sm) 0 var(--space-md); }
+.records-workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); align-items: start; gap: var(--space-md); }
+.records-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-md); min-width: 0; }
+.records-card h2 { font-size: var(--font-section-title); margin: 0 0 var(--space-md); }
+.records-table { overflow-x: auto; }
+.records-table table { width: 100%; border-collapse: collapse; text-align: start; }
+.records-table th, .records-table td { padding: 12px; text-align: start; border-bottom: 1px solid var(--border); }
+.records-table th { background: var(--background); color: var(--text-secondary); white-space: nowrap; }
+.records-table tbody tr:hover { background: var(--aqua); }
+.records-card form, .records-card label { display: grid; gap: var(--space-sm); }
+.records-card form { gap: var(--space-md); }
+.records-card input, .records-card select, .records-card button { width: 100%; min-width: 0; padding: 9px 12px; font: inherit; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.records-card button { background: var(--primary-action); color: white; }
+.records-note, .records-feedback { padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--aqua); }
+.records-error { background: var(--danger-bg); color: #991b1b; padding-inline-start: var(--space-xl); }
+@media (max-width: 900px) {
+    .records-shell, .records-workspace { grid-template-columns: minmax(0, 1fr); }
+    .records-sidebar a { display: inline-block; }
+    .records-content main { padding: var(--space-md); }
+}

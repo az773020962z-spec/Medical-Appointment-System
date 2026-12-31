@@ -23,7 +23,7 @@ final class ServicePriceAdministration
 
     public function listing(MedicalAccount $actor)
     {
-        return $this->prices->forCenter($this->center($actor));
+        return ['prices' => $this->prices->forCenter($center = $this->center($actor)), 'services' => $this->prices->choices($center)];
     }
 
     /** يقفل ارتباط الطبيب بالخدمة قبل فحص التداخل ويبقي الإصدارات السابقة. */

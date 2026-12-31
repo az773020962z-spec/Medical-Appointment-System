@@ -7,6 +7,17 @@ use Illuminate\Support\Str;
 
 final class ServicePriceStore
 {
+    public function choices(string $center)
+    {
+        return DB::table('doctor_services as ds')->join('services as s', 's.id', '=', 'ds.service_id')
+            ->join('doctors as d', 'd.id', '=', 'ds.doctor_id')->join('employees as e', 'e.id', '=', 'd.employee_id')
+            ->join('users as u', 'u.id', '=', 'e.user_id')
+            ->where('e.center_id', $center)->where('e.employment_status', 'ACTIVE')
+            ->where('ds.is_active', true)->where('d.is_active', true)->where('s.is_active', true)
+            ->orderBy('u.full_name')->orderBy('s.name')->orderBy('ds.id')
+            ->get(['ds.id', 'u.full_name', 's.name']);
+    }
+
     public function forCenter(string $center)
     {
         return DB::table('doctor_services as ds')->join('services as s', 's.id', '=', 'ds.service_id')

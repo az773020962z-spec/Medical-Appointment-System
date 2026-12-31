@@ -14,7 +14,7 @@ final class ServicePriceController extends Controller
         $actor = $request->user('staff');
         $this->prices->center($actor);
 
-        return response()->view('admin.service-prices', ['prices' => $this->prices->listing($actor)])
+        return response()->view('admin.service-prices', $this->prices->listing($actor))
             ->header('Cache-Control', 'no-store');
     }
 
