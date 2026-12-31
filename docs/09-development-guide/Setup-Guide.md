@@ -1,5 +1,45 @@
 # Project Setup Guide
 
+## تجربة واجهات PHASE-01 على المرجع المشترك
+
+النسخة الحالية a9fb14b تضم #11 و#12 و#13. يدعم Laravel عرض الهاتف عند طلبه وتعديل الاسم. شاشة «حسابي» في Flutter تنتظر #22. الصفوف الموسومة برقم طلب لا تصبح جزءًا من main إلا بعد دمجها. استخدم مختبرًا بقاعدتين منفصلتين وإعداد كل دور حسب [Fresh-Clone](Fresh-Clone.md). سجّل SHA مع نتيجة كل تجربة. من backend افتح نافذتي CMD لتشغيل الخادمين.
+
+```cmd
+cd /d "D:\project_full\Medical-Appointment-System\backend"
+php artisan serve --env=local --host=127.0.0.1 --port=8000
+```
+
+```cmd
+cd /d "D:\project_full\Medical-Appointment-System\backend"
+php artisan serve --env=cloud --host=127.0.0.1 --port=8001
+```
+
+تحقق من [LOCAL /health](http://127.0.0.1:8000/health) و[CLOUD /health](http://127.0.0.1:8001/health) وتطابق اسم القاعدة المختبرية لكل دور قبل الكتابة. استخدم حسابات اصطناعية معدة مسبقًا بصلاحيات صريحة. لا تجرب كتابة القبول على قواعد التشغيل.
+
+| الشاشة أو الوظيفة | المسار والحساب | ما يُجرّب |
+|---|---|---|
+| تهيئة الموظف واتصال المركز | [LOCAL /staff](http://127.0.0.1:8000/staff) أو [CLOUD /staff](http://127.0.0.1:8001/staff) | افحص حالة الاتصال ثم تابع إلى الدخول. |
+| دخول الموظف والرئيسية والخروج | [LOCAL /staff/login](http://127.0.0.1:8000/staff/login) و[CLOUD /staff/login](http://127.0.0.1:8001/staff/login) ثم /staff/home | اسم مستخدم موظف نشط وكلمة مروره. جرّب رفض الحساب المعطل والخروج من الزر. |
+| إدارة الموظفين | [LOCAL /staff/employees](http://127.0.0.1:8000/staff/employees) | موظف نشط له staff.manage وroles.manage ضمن مركزه. جرّب الإنشاء والتعديل، وفي #15 مجموعة الأدوار ومنع تعديل الحساب الإداري. |
+| الأقسام والغرف | [LOCAL /staff/center-catalog](http://127.0.0.1:8000/staff/center-catalog) | مدير مركز مخول. أضف قسمًا وغرفة في المختبر وتحقق من استقلال القائمتين ونطاق المركز. |
+| أخطاء التشغيل | [LOCAL /staff/technical/errors](http://127.0.0.1:8000/staff/technical/errors) | موظف له technical.errors.view. جرّب رفض موظف غير مخول. |
+| سجل سياسات المركز #15 | [LOCAL /staff/policies](http://127.0.0.1:8000/staff/policies) | مدير المركز المخول يرى بيانات إصدارات مركزه دون قيم إعدادات المراكز الأخرى. |
+| وسائل الدفع والتحصيل والمراجع #16 | [الوسائل](http://127.0.0.1:8001/staff/master-data/methods) · [التحصيل](http://127.0.0.1:8001/staff/master-data/accounts) · [المراجع](http://127.0.0.1:8001/staff/master-data/references) | central_admin مخوّل صراحة لصلاحية القسم في CLOUD، وكلمة المرور الحالية للكتابة. جرّب الرفض والحفظ والتدقيق دون قيمة رقم التحصيل. |
+| اقتراح سياسة ونشرها #17 | [CLOUD /staff/policies/reviews](http://127.0.0.1:8001/staff/policies/reviews) | حسابان اصطناعيان مخولان بالاقتراح والاعتماد حسب الدور والصلاحية. أدخل كلمة المرور الحالية عند الكتابة. اختبر منع الاعتماد الذاتي والنشر المتداخل. يلزم تجهيز ترحيل سياسة المختبر لهذه التجربة وفق إعداده الحالي. |
+| Flutter | من مجلد mobile بعد إعداد الخادم المختبري | جرّب دخول #11. بعد دمج #20 جرّب التسجيل ثم الدخول. بعد #21 و#22 جرّب تغيير كلمة المرور وحسابي على رأس الخادم الذي يضم #13 و#14. |
+
+على هاتف Android موصول عبر USB شغّل من CMD في مجلد التطبيق.
+
+```cmd
+cd /d "D:\project_full\Medical-Appointment-System\mobile"
+adb devices
+adb reverse tcp:8001 tcp:8001
+flutter run --dart-define=CLOUD_BASE_URL=http://127.0.0.1:8001
+```
+
+للمحاكي استخدم CLOUD_BASE_URL=http://10.0.2.2:8001. التفاصيل والأدلة المطلوبة في [قبول النسخة المشتركة](../10-testing/Acceptance-Criteria.md). في LOCAL لا توسّع حق تخصيص السعة أو نطاق المصادقة عند الانقطاع، وافصل تسجيل نتيجة الاتصال عن إثبات العمل المحلي المخول.
+
+
 للتجهيز أول مرة أو بعد تحديث الفريق اتبع [Fresh-Clone](Fresh-Clone.md). الأوامر التالية للفحص بعد التجهيز.
 
 ## 1. Development Requirements
