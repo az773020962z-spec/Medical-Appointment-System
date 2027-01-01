@@ -2,7 +2,7 @@
 
 ## قرارات متطلبات المقررين
 
-يستمر Flutter على http مع Cubit/BLoC وRepository، ويُحفظ رمز الجلسة عبر Secure Storage. تُستخدم SharedPreferences لتفضيلات اللغة والإعدادات البسيطة عند تنفيذها. تستمر خوادم Laravel المحلية بدوري LOCAL وCLOUD وقاعدتي MariaDB، وتؤجل الاستضافة الخارجية إلى PHASE-09 أو موعد يعتمده المالك. اعتمد المالك نطاق Filament المحدد في [خطة التنفيذ](../09-development-guide/Implementation-Order.md#filament) بعد التحقق من التوافق. واعتمد flutter_localizations وshared_preferences. تبقى قرارات المرحلة الأولى وتأجيل FR-AUTH-02 إلى PHASE-08 سارية.
+يستمر Flutter على http مع Cubit/BLoC وRepository، ويُحفظ رمز الجلسة عبر Secure Storage. تُستخدم SharedPreferences لتفضيلات اللغة والإعدادات البسيطة عند تنفيذها. تستمر خوادم Laravel المحلية بدوري LOCAL وCLOUD وقاعدتي MariaDB، وتؤجل الاستضافة الخارجية إلى PHASE-09 أو موعد يعتمده المالك. أجّل المالك Filament دون ترقية PHP أو XAMPP، وتستمر إدارة الأسعار عبر Blade. كان النطاق المحدد في [خطة التنفيذ](../09-development-guide/Implementation-Order.md#filament) مشروطًا بالتوافق. واعتمد flutter_localizations وshared_preferences. تبقى قرارات المرحلة الأولى وتأجيل FR-AUTH-02 إلى PHASE-08 سارية.
 
 ## تأجيل الاعتماد المحلي المقيد إلى PHASE-08
 
