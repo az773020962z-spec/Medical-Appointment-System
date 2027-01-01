@@ -5,6 +5,7 @@ namespace App\Modules\Doctors\Infrastructure;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /** دليل منشور للقراءة. حقول الموظف الداخلية تبقى خارج الاستجابة. */
 final class DoctorDirectory
@@ -62,16 +63,22 @@ final class DoctorDirectory
         }
         $now = now()->toDateTimeString();
 
-        return DB::table('doctor_services as ds')->join('services as s', 's.id', '=', 'ds.service_id')
-            ->join('service_prices as p', 'p.doctor_service_id', '=', 'ds.id')
+        // تُختار القيمة وتاريخ نفاذها من المستوى نفسه، حتى عندما يكون السعر صفرًا.
+        $query = DB::table('doctor_services as ds')->join('services as s', 's.id', '=', 'ds.service_id')
+            ->leftJoin('service_prices as p', fn ($join) => $join->on('p.doctor_service_id', '=', 'ds.id')->where('p.effective_from', '<=', $now)->where(fn ($q) => $q->whereNull('p.effective_to')->orWhere('p.effective_to', '>', $now)))
             ->join('doctors as d', 'd.id', '=', 'ds.doctor_id')
             ->join('employees as e', 'e.id', '=', 'd.employee_id')
             ->join('medical_centers as c', 'c.id', '=', 'e.center_id')
             ->where('ds.doctor_id', $id)->where('ds.is_active', true)->where('s.is_active', true)
-            ->where('p.effective_from', '<=', $now)
-            ->where(fn (Builder $q) => $q->whereNull('p.effective_to')->orWhere('p.effective_to', '>', $now))
             ->orderBy('s.name')->orderBy('ds.id')
-            ->get(['ds.id', 'ds.service_id', 's.name', 'ds.duration_minutes', 'p.price', 'c.currency', 'p.effective_from']);
+            ->select(['ds.id', 'ds.service_id', 's.name', 'ds.duration_minutes', 'c.currency']);
+        if (! Schema::hasTable('service_default_prices')) {
+            return $query->whereNotNull('p.price')->addSelect(['p.price', 'p.effective_from'])->get();
+        }
+
+        return $query->leftJoin('service_default_prices as base', fn ($join) => $join->on('base.service_id', '=', 's.id')->where('base.effective_from', '<=', $now)->where(fn ($q) => $q->whereNull('base.effective_to')->orWhere('base.effective_to', '>', $now)))
+            ->where(fn ($q) => $q->whereNotNull('p.price')->orWhereNotNull('base.price'))
+            ->selectRaw('COALESCE(p.price,base.price) as price, COALESCE(p.effective_from,base.effective_from) as effective_from')->get();
     }
 
     private function published(): Builder

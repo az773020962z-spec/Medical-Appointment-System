@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\BeneficiaryReviewController;
 use App\Http\Controllers\CenterCatalogController;
 use App\Http\Controllers\CentralDataController;
+use App\Http\Controllers\DoctorCatalogController;
 use App\Http\Controllers\FoundationController;
 use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\ReceptionPatientsController;
@@ -53,4 +55,16 @@ Route::get('/staff/service-prices', [ServicePriceController::class, 'index'])->n
 Route::post('/staff/service-prices', [ServicePriceController::class, 'store'])->name('staff.service-prices.store');
 
 Route::get('/staff/patients', [ReceptionPatientsController::class, 'index'])->name('staff.patients');
+Route::patch('/staff/patients/{id}', [ReceptionPatientsController::class, 'update'])->whereUuid('id')->name('staff.patients.update');
 Route::post('/staff/patients', [ReceptionPatientsController::class, 'store'])->name('staff.patients.store');
+
+Route::controller(DoctorCatalogController::class)
+    ->prefix('staff/catalog/{tab}')->where(['tab' => 'doctors|specialties|services'])->group(function () {
+        Route::get('/', 'index')->name('staff.doctor-catalog');
+        Route::post('/', 'save')->name('staff.doctor-catalog.save');
+    });
+
+Route::controller(BeneficiaryReviewController::class)->prefix('staff/beneficiaries')->group(function () {
+    Route::get('/', 'index')->name('staff.beneficiaries');
+    Route::post('/{id}', 'decide')->whereUuid('id')->name('staff.beneficiaries.decide');
+});

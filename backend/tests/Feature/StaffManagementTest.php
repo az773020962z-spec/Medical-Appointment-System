@@ -197,7 +197,7 @@ class StaffManagementTest extends TestCase
             ->where('role_id', $role)->pluck('permissions.name')->all();
         $this->assertEqualsCanonicalizing([
             'payment_methods.manage', 'collection_accounts.manage', 'reference_values.manage',
-            'policies.propose', 'policies.approve',
+            'policies.propose', 'policies.approve', 'doctors.manage', 'service_prices.manage', 'patients.beneficiaries.review',
         ], $permissions);
         $password = ' Synthetic-staff-phrase ';
         DB::table('users')->where('id', 'a')->update(['account_type' => 'STAFF', 'password' => \Illuminate\Support\Facades\Hash::make($password)]);

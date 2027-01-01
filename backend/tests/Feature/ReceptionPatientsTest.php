@@ -42,6 +42,14 @@ final class ReceptionPatientsTest extends TestCase
         $this->assertStringNotContainsString($request['phone'], DB::table('audit_logs')->value('new_values'));
         $this->get('/staff/patients?search=P-TEST')->assertOk()->assertSee('Sample Patient');
         $this->get('/staff/patients?search=absent')->assertOk()->assertDontSee('Sample Patient');
+        $path = '/staff/patients/'.DB::table('patients')->value('id');
+        $this->patch($path, ['full_name' => 'Edited'] + $request)->assertRedirect('/staff/patients');
+        $this->assertDatabaseHas('patients', ['full_name' => 'Edited', 'owner_role' => 'LOCAL']);
+        foreach (['CLOUD', null] as $owner) {
+            DB::table('patients')->update(['owner_role' => $owner]);
+            $this->patch($path, $request)->assertForbidden();
+        }
+        $this->assertDatabaseCount('audit_logs', 2);
         config(['server.role' => 'CLOUD']);
         $this->get('/staff/patients')->assertForbidden();
     }

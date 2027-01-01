@@ -91,3 +91,16 @@ Status: Draft
 ## Revision History
 
 9 ديسمبر 2026 · تعبئة المسودة من المراجع المبينة أعلاه.
+
+### PHASE-02 · تجربة المدير بعد اعتماد التهيئة
+
+ابدأ من /staff/login ثم /staff/home. خادم CLOUD على 8001 وLOCAL على 8000. الموظف والمركز نشطان. اختبار الرابط المباشر يخضع لفحوص الخادم نفسها. لا تغيّر دورًا إداريًا عبر محرر أدوار الموظفين العاديين.
+
+| البيئة والدور | الصلاحية | التجربة المتوقعة |
+|---|---|---|
+| CLOUD central_admin | doctors.manage | /staff/catalog/specialties ثم /staff/catalog/services ثم /staff/catalog/doctors. أنشئ تخصصًا وخدمة، اربط موظفًا وغرفة متاحة، وابحث بالقسم. يتطلب الحفظ كلمة المرور الحالية. |
+| CLOUD central_admin | service_prices.manage | /staff/service-prices. اختر مستوى واحدًا، انشر سعرًا افتراضيًا ثم خاصًا، وارفض فترة متداخلة دون إغلاق صريح. |
+| CLOUD central_admin | patients.beneficiaries.review | /staff/beneficiaries بعد ترحيل الملكية. طابق رقم طلب مع دليل مستقل ورقم ملف معروف في CLOUD، ثم اعتمد أو ارفض. لا تعالج الطلب مرتين. |
+| LOCAL center_admin | patients.reception.manage | /staff/patients. ابحث بالرقم وسجّل ملفًا تجريبيًا بعد الترحيل. عدّل ملف LOCAL فقط، وتحقق من رفض التكرار. |
+
+التهيئة مرة واحدة لكل بيئة. افحص فرق permissions وrole_permissions وتعداد أعضاء الدور قبل التنفيذ. لا تنشئ مستخدمًا ولا تعدّل user_roles. عند غياب الجدول لا تعرض المراجعة. تحديث الموظفين الحالي يقتصر على staff وtechnician وليس محرر صلاحيات الدور الإداري.

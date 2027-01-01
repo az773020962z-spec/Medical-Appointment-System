@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Application\StaffAdministration;
-use App\Modules\MasterData\Application\CentralData;
 use App\Modules\MasterData\Application\CenterCatalog;
+use App\Modules\MasterData\Application\CentralData;
 use App\Modules\MasterData\Infrastructure\EmployeeDirectory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class StaffSessionController extends Controller
 {
@@ -39,7 +40,13 @@ class StaffSessionController extends Controller
             return $this->logout($request);
         }
 
+        $center = $user->account_type === 'STAFF' ? $employees->activeCenter($user->id) : null;
+        $sole = $center && $employees->soleActiveCenter($center);
+
         return view('dashboard.home', [
+            'recordCenter' => $center,
+            'singleRecordCenter' => $sole,
+            'reviewsReady' => $sole && config('server.role') === 'CLOUD' && Schema::hasColumn('patients', 'owner_role') && Schema::hasTable('beneficiary_link_requests'),
             'staff' => $user,
             'centralSections' => array_filter(CentralData::SECTIONS, fn ($key) => $central->allowed($user, $key), ARRAY_FILTER_USE_KEY),
             'canManageEmployees' => $staff->managedCenter($user) !== null,

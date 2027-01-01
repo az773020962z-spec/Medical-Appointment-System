@@ -23,7 +23,10 @@ final class ServicePriceAdministration
 
     public function listing(MedicalAccount $actor)
     {
-        return ['prices' => $this->prices->forCenter($center = $this->center($actor)), 'services' => $this->prices->choices($center)];
+        $center = $this->center($actor);
+        $enabled = $this->prices->defaultsEnabled() && $this->employees->soleActiveCenter($center);
+
+        return ['singleCenter'=>$this->employees->soleActiveCenter($center),'defaults' => $enabled ? $this->prices->defaults() : collect(), 'history' => $enabled ? $this->prices->history() : null, 'prices' => $this->prices->forCenter($center), 'services' => $this->prices->choices($center)];
     }
 
     /** يقفل ارتباط الطبيب بالخدمة قبل فحص التداخل ويبقي الإصدارات السابقة. */
@@ -31,14 +34,24 @@ final class ServicePriceAdministration
     {
         DB::transaction(function () use ($actor, $data) {
             $center = $this->center($actor);
-            $service = $data['doctor_service_id'];
-            abort_unless($this->prices->lockActiveService($center, $service), 404);
-            if ($this->prices->overlaps($service, $data['effective_from'], $data['effective_to'] ?? null)) {
+            $general = isset($data['service_id']);
+            $service = $data['service_id'] ?? $data['doctor_service_id'];
+            if ($general) {
+                abort_unless($this->prices->defaultsEnabled(), 503);
+                abort_unless($this->employees->soleActiveCenter($center), 403);
+                abort_unless($this->prices->lockService($service), 404);
+            } else {
+                abort_unless($this->prices->lockActiveService($center, $service), 404);
+            }
+            if (isset($data['replace_open']) && ! $this->prices->closeOpen($service, $general, $data['effective_from'])) {
+                throw ValidationException::withMessages(['effective_from' => 'لا يوجد إصدار مفتوح سابق لهذا التاريخ.']);
+            }
+            if ($this->prices->overlaps($service, $data['effective_from'], $data['effective_to'] ?? null, $general)) {
                 throw ValidationException::withMessages(['effective_from' => 'تتداخل الفترة مع إصدار سعر سابق.']);
             }
             $id = $this->prices->add($service, $data);
-            $this->audit->record('master.created', 'service_price', $id,
-                ['fields' => ['doctor_service_id', 'price', 'effective_from', 'effective_to']], $actor->id);
+            $this->audit->record('master.created', $general ? 'service_default_price' : 'service_price', $id,
+                ['fields' => array_keys($data)], $actor->id);
         }, 3);
     }
 }

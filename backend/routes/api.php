@@ -22,3 +22,11 @@ Route::middleware(CloudApi::class)->prefix('v1')->controller(DoctorDirectoryCont
     Route::get('doctors/{id}', 'show');
     Route::get('doctors/{id}/services', 'services');
 });
+
+Route::middleware(CloudApi::class)->prefix('v1/patients/beneficiaries')->controller(PatientSessionController::class)->group(function () {
+    Route::get('/', 'beneficiaries');
+    Route::post('/', 'beneficiaries');
+    Route::post('/self', 'beneficiaries')->name('beneficiaries.self');
+    Route::patch('/{id}', 'beneficiaries')->whereUuid('id');
+    Route::delete('/{id}', 'beneficiaries')->whereUuid('id');
+});

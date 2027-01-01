@@ -38,6 +38,18 @@ final class ReceptionPatients
         return $this->records->search($search);
     }
 
+    /** الكتابة للاستقبال فقط، ولا تُستنتج ملكية سجل قديم من موقعه. */
+    public function update(MedicalAccount $actor, string $id, array $data): void
+    {
+        $center = $this->center($actor);
+        abort_unless(Schema::hasColumn('patients', 'owner_role'), 503);
+        DB::transaction(function () use ($actor, $id, $center, $data) {
+            abort_unless($this->employees->lockActiveCenter($center), 403);
+            $this->records->updateLocal($id, $data);
+            $this->audit->record('master.updated', 'patient', $id, ['fields' => array_keys($data)], $actor->id);
+        }, 3);
+    }
+
     public function create(MedicalAccount $actor, array $data): void
     {
         $center = $this->center($actor);

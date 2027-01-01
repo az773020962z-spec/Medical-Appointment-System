@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\MedicalAccount;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class ServicePriceAdministrationTest extends TestCase
@@ -61,6 +62,18 @@ final class ServicePriceAdministrationTest extends TestCase
         $this->assertDatabaseHas('service_prices', ['price' => '20.00']);
         $this->assertDatabaseCount('audit_logs', 2);
         $this->assertStringNotContainsString($password, DB::table('audit_logs')->pluck('new_values')->implode(''));
+        DB::statement('CREATE TABLE service_default_prices(id TEXT,service_id TEXT,price TEXT,effective_from TEXT,effective_to TEXT)');
+        $key = (string) Str::uuid();
+        DB::table('services')->insert(['id' => $key, 'name' => 'Default test', 'is_active' => 1]);
+        $this->get($url)->assertOk()->assertSee('Default test');
+        $base = ['service_id' => $key, 'price' => '15.00', 'effective_from' => $data['effective_from'], 'current_password' => $password];
+        $this->post($url, $base + ['doctor_service_id' => $service])->assertSessionHasErrors('doctor_service_id');
+        $this->post($url, $base)->assertSessionHasNoErrors();
+        $next = array_replace($base, ['effective_from' => $data['effective_to'], 'price' => '18.00']);
+        $this->post($url, $next)->assertSessionHasErrors('effective_from');
+        $this->post($url, $next + ['replace_open' => '1'])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('service_default_prices', 2);
+        $this->assertDatabaseHas('service_default_prices', ['price' => '15.00', 'effective_to' => now()->addDays(2)->toDateTimeString()]);
         config(['server.role' => 'LOCAL']);
         $this->get($url)->assertForbidden();
     }

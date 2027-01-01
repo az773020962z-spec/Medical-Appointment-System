@@ -248,3 +248,31 @@ route `/staff/center-catalog` يعرض `resources/views/admin/center-catalog.bla
 ### الأقسام والغرف
 
 من لوحة المدير افتح [الأقسام والغرف](http://127.0.0.1:8000/staff/center-catalog). أضف القسم باسمه، وأضف الغرفة باسم اختياري ويُخصّص لها رقم تلقائي. القائمتان تتبعان مركز المدير مباشرة. يعرض القالب admin/center-catalog.blade.php النموذجين، ويتحقق CenterCatalogController من الإدخال. تحدد MasterData/Application/CenterCatalog مركز المدير وتنسق مع CatalogStore وAuditLogWriter حفظ السجل والتدقيق في معاملة واحدة.
+
+### STF-15 · إدارة الدليل على CLOUD
+
+مرجع الويب UXPilot-Staff-Web-2026-12-16.pdf صفحة 8. افتح GET /staff/catalog/doctors أو /staff/catalog/specialties أو /staff/catalog/services بجلسة موظف نشط وصلاحية doctors.manage في مركز واحد. تستخدم عمليات POST الوجهات نفسها مع CSRF وكلمة المرور الحالية. تبقى service_prices.manage منفصلة.
+
+- routes/web.php ثم DoctorCatalogController::index وsave للتحقق من الفلاتر والمدخلات. يقدم resources/views/admin/doctor-catalog.blade.php القائمة والمحرر باستخدام public/css/staff-records.css.
+- Doctors/Application/DoctorCatalog::center يتحقق من الخادم والموظف والنطاق. listing يطلب القوائم وsave يقفل المركز ويجمع الكتابة وAuditLogWriter::record في معاملة واحدة.
+- Doctors/Infrastructure/CatalogStore::listing وsave تقرآن الموظفين والأقسام والغرف وتديران doctors وspecialties وservices وروابط doctor_departments وdoctor_specialties وdoctor_services. لا يُستبدل ارتباط خدمة ذي تاريخ سعر عند تعديل بيانات الخدمة.
+- تجربة مختبرية من backend عبر php vendor/bin/phpunit --filter DoctorCatalogTest. لا يثبت هذا الاختبار جاهزية التسعير الهرمي أو مطابقة جميع حالات التصميم.
+
+### تسعير STF-15 · FR-MDM-03
+
+على CLOUD يرسل ServicePriceController::store أحد service_id وdoctor_service_id فقط مع السعر والفترة وكلمة المرور. يقفل ServicePriceAdministration::create سجل النطاق ويغلق الإصدار المفتوح بطلب صريح ثم يفحص التداخل ويسجل الإصدار والتدقيق في معاملة واحدة. يختار DoctorDirectory::services السعر الخاص الساري أولًا ثم الافتراضي ثم يستبعد الخدمة غير المسعّرة. الفترات تشمل البداية وتستبعد النهاية. لا مستويات حسب القسم أو التخصص.
+
+ترحيل phase02 الثاني ينشئ service_default_prices بمفتاح للخدمة وقيد بداية فريدة وفحص المبلغ والفترة ومشغلين. لا يغيّر service_prices أو appointments. يجب عند تنفيذ الحجز مراعاة أن مرجع السعر الحالي يقبل إصدار الطبيب فقط. هذا ليس إثبات قبول الحجز. الترحيلان منفصلان عن مسار التأسيس، ولا يطبّقان على التشغيل تلقائيًا. اختبر المختبر نسختين مستعادتين، وتحقق من رفض التداخل وقبول التجاور، دون تشغيل سجل Laravel للترحيلات. يلزم فحص الحالة بعد أي خطأ DDL لأن MariaDB قد تثبت جزءًا من المخطط.
+
+تهيئة StaffAccessSeeder تربط central_admin على CLOUD بصلاحيتي doctors.manage وservice_prices.manage وتربط center_admin الموجود على LOCAL بصلاحية patients.reception.manage. لا تنشئ موظفًا. لم تُشغّل التهيئة في قواعد المشروع. FR-MDM-02 وقيد uq_doctors_2 يحددان غرفة ثابتة حصرية، ولا يشمل هذا العمل جدولة أو استثناءات صيانة.
+
+### STF-03 وAPP-17 · دفعة محلية للتجربة
+
+- GET /staff/patients على LOCAL يبحث بالرقم أو الهاتف أو الاسم. يمر PATCH /staff/patients/{id} عبر ReceptionPatientsController::update ثم ReceptionPatients::update ثم ReceptionPatientStore::updateLocal، بقفل المركز والملف وتحقق owner_role وتدقيق أسماء الحقول. لا تعديل لملف CLOUD أو مجهول.
+- على CLOUD يحدد PatientSessionController::beneficiaries المريض من Sanctum. يضع Beneficiaries::submit طلبًا في beneficiary_link_requests دون هوية ملف. عرض الروابط عبر BeneficiaryStore::active مشروط بحساب المرسل وحالة ACTIVE وملف نشط معروف المالك.
+- شاشة /staff/beneficiaries مستنبطة من هوية STF-03. يتحقق BeneficiaryReviewController::decide من كلمة المرور والقرار ومرجع التحقق. يطابق الموظف المخول هوية الطالب والمستفيد والدليل خارج النظام. تقفل Beneficiaries::decide المركز والطلب وتنفذ BeneficiaryStore::decide القرار والربط في معاملة مع التدقيق. لا يُقبل الرقم أو وصف القرابة وحده دليلًا. لا تُخزّن وثائق. لا يتاح ملف LOCAL في CLOUD دون نسخة معروفة المصدر.
+- DELETE يغيّر الارتباط غير الأساسي إلى REVOKED ويحفظ الملف. يبقى ACTIVE في الطلب تاريخ القرار فقط. إعادة الاعتماد بعد الإلغاء تستعمل الارتباط ذاته. لم يتم ربط صلاحية المراجعة بحسابات التشغيل.
+
+### اعتمادية PHASE-04
+
+يربط appointments.service_price_id حاليًا إصدار خدمة الطبيب ويتحقق المشغل من هوية الارتباط. قبل قبول الحجز بسعر افتراضي يجب دعم مرجع الإصدار الافتراضي مع حفظ agreed_price وهوية المصدر والتاريخ وعدم تعديل الحجوزات السابقة. لا تُمرر هوية السعر الافتراضي في مفتاح خاص بالطبيب. لا تغيير للحجوزات في PHASE-02.
