@@ -20,6 +20,13 @@ final class ReceptionPatientsController extends Controller
         ])->header('Cache-Control', 'no-store');
     }
 
+    public function update(ReceptionPatientRequest $request, string $id)
+    {
+        $this->patients->update($request->user('staff') ?? abort(403), $id, $request->validated());
+
+        return to_route('staff.patients')->with('status', 'حُدّث ملف المريض.');
+    }
+
     public function store(ReceptionPatientRequest $request)
     {
         $this->patients->center($request->user('staff'));

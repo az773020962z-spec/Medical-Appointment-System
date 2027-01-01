@@ -19,7 +19,7 @@ class StaffAccessSeeder extends Seeder
                 $central = DB::table('roles')->where('name', 'central_admin')->value('id');
                 foreach ([
                     'payment_methods.manage', 'collection_accounts.manage', 'reference_values.manage',
-                    'policies.propose', 'policies.approve', 'doctors.manage', 'service_prices.manage',
+                    'policies.propose', 'policies.approve', 'doctors.manage', 'service_prices.manage', 'patients.beneficiaries.review',
                 ] as $permission) {
                     DB::table('permissions')->upsert(['id' => (string) Str::uuid(), 'name' => $permission], ['name'], ['name']);
                     DB::table('role_permissions')->upsert([

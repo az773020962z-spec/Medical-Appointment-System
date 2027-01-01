@@ -7,6 +7,7 @@ use App\Application\UpdatePatientProfile;
 use App\Http\Controllers\Controller;
 use App\Models\MedicalAccount;
 use App\Modules\Authentication\Application\PatientLoginService;
+use App\Modules\Patients\Application\Beneficiaries;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 class PatientSessionController extends Controller
@@ -42,6 +44,53 @@ class PatientSessionController extends Controller
             'access_token' => $session['token'],
             'user' => $session['user'],
         ]);
+    }
+
+    /** تفويض المستفيد لا يغير عقد الجلسة أو يكشف الملف قبل الاعتماد. */
+    public function beneficiaries(Request $request, Beneficiaries $service, ?string $id = null): JsonResponse
+    {
+        $actor = $this->patient($request);
+        if (! $actor) {
+            return $this->unauthenticated();
+        }
+        try {
+            if (in_array($request->method(), ['GET', 'HEAD'], true)) {
+                return $this->success('المستفيدون', ['items' => $service->active($actor->id)]);
+            }
+            if ($request->isMethod('DELETE')) {
+                $service->revoke($actor->id, $id);
+
+                return $this->success('أُلغي الارتباط.', []);
+            }
+            if ($request->routeIs('beneficiaries.self') || $request->isMethod('PATCH')) {
+                $rules = ['birth_date' => 'sometimes|required|date_format:Y-m-d|before_or_equal:today'];
+                if ($id !== null) {
+                    $rules['full_name'] = 'sometimes|required|string|max:150';
+                }
+                $check = Validator::make($request->all(), $rules);
+                if (($id !== null && ! $request->all()) || $check->fails() || array_diff(array_keys($request->all()), array_keys($rules))) {
+                    return $this->failure('راجع بيانات الملف.', 'VALIDATION_FAILED', 422, $check->errors()->toArray());
+                }
+                $profile = $service->saveSelf($actor, $id, $check->validated());
+
+                return $this->success('حُفظ الملف.', ['beneficiary' => $profile])->setStatusCode($id ? 200 : 201);
+            }
+            $validator = Validator::make($request->all(), ['relationship' => 'required|string|max:30']);
+            if ($validator->fails() || array_diff(array_keys($request->all()), ['relationship'])) {
+                return $this->failure('راجع طلب التفويض.', 'VALIDATION_FAILED', 422, $validator->errors()->toArray());
+            }
+            $key = $service->submit($actor->id, $validator->validated()['relationship']);
+
+            return $this->success('بانتظار مراجعة التفويض.', ['request_id' => $key, 'status' => 'PENDING'])->setStatusCode(202);
+        } catch (HttpExceptionInterface $e) {
+            $status = $e->getStatusCode();
+
+            return $this->failure('تعذّر تنفيذ الطلب.', match ($status) {
+                403 => 'FORBIDDEN',404 => 'NOT_FOUND',409 => 'REVIEW_REQUIRED',default => 'SERVICE_UNAVAILABLE'
+            }, $status);
+        } catch (Throwable) {
+            return $this->failure('تعذّر تنفيذ الطلب.', 'SERVER_ERROR', 500);
+        }
     }
 
     private function patient(Request $request): ?MedicalAccount

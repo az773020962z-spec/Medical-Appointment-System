@@ -12,7 +12,7 @@
         <strong>{{ config('app.name') }}</strong>
         <nav aria-label="الإدارة">
             <a href="{{ route('staff.home') }}">لوحة الموظفين</a>
-            @if(auth('staff')->user()->hasPermission('doctors.manage'))
+            @if($singleCenter && auth('staff')->user()->hasPermission('doctors.manage'))
                 <a href="{{ route('staff.doctor-catalog','doctors') }}">الأطباء والخدمات</a>
             @endif
             <a href="{{ route('staff.service-prices') }}" aria-current="page">إصدارات الأسعار</a>

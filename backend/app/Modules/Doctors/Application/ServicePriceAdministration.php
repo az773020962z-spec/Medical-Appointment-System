@@ -26,7 +26,7 @@ final class ServicePriceAdministration
         $center = $this->center($actor);
         $enabled = $this->prices->defaultsEnabled() && $this->employees->soleActiveCenter($center);
 
-        return ['defaults' => $enabled ? $this->prices->defaults() : collect(), 'history' => $enabled ? $this->prices->history() : null, 'prices' => $this->prices->forCenter($center), 'services' => $this->prices->choices($center)];
+        return ['singleCenter'=>$this->employees->soleActiveCenter($center),'defaults' => $enabled ? $this->prices->defaults() : collect(), 'history' => $enabled ? $this->prices->history() : null, 'prices' => $this->prices->forCenter($center), 'services' => $this->prices->choices($center)];
     }
 
     /** يقفل ارتباط الطبيب بالخدمة قبل فحص التداخل ويبقي الإصدارات السابقة. */
