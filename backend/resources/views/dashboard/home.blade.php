@@ -17,6 +17,16 @@
 @foreach($centralSections as $section => $info)
     <p><a href="{{ route('central.index', $section) }}">{{ $info[1] }}</a></p>
 @endforeach
+@if(config('server.role') === 'CLOUD')
+    @if($staff->hasPermission('doctors.manage'))
+        <p><a href="{{ route('staff.doctor-catalog','doctors') }}">الأطباء والتخصصات والخدمات</a></p>
+    @endif
+    @if($staff->hasPermission('service_prices.manage'))
+        <p><a href="{{ route('staff.service-prices') }}">إصدارات الأسعار</a></p>
+    @endif
+@elseif(config('server.role') === 'LOCAL' && $staff->hasPermission('patients.reception.manage'))
+    <p><a href="{{ route('staff.patients') }}">ملفات المرضى</a></p>
+@endif
 @if($canManageCatalog)
     <p><a href="{{ route('staff.policies') }}">إصدارات سياسات المركز</a></p>
     <p><a href="{{ route('staff.catalog') }}">الأقسام والغرف</a></p>

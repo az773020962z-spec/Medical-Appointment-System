@@ -60,6 +60,14 @@ final class DoctorDirectoryTest extends TestCase
         $this->getJson('/api/v1/doctors/'.$doctor)->assertOk()->assertJsonPath('data.doctor.biography', 'Demo profile');
         $this->getJson('/api/v1/doctors/'.$doctor.'/services')->assertOk()->assertJsonCount(1, 'data.items')
             ->assertJsonPath('data.items.0.price', '12.50')->assertJsonPath('data.items.0.currency', 'YER');
+        DB::statement('CREATE TABLE service_default_prices(service_id TEXT,price TEXT,effective_from TEXT,effective_to TEXT)');
+        DB::table('service_default_prices')->insert(['service_id' => 'service', 'price' => '9.00', 'effective_from' => now()->subDay()->toDateTimeString()]);
+        $url = '/api/v1/doctors/'.$doctor.'/services';
+        $this->getJson($url)->assertJsonPath('data.items.0.price', '12.50');
+        DB::table('service_prices')->update(['effective_to' => now()->toDateTimeString()]);
+        $this->getJson($url)->assertJsonPath('data.items.0.price', '9.00');
+        DB::table('service_default_prices')->update(['effective_to' => now()->toDateTimeString()]);
+        $this->getJson($url)->assertJsonCount(0, 'data.items');
         DB::table('doctors')->update(['is_active' => false]);
         $this->getJson('/api/v1/doctors/'.$doctor.'/services')->assertNotFound()->assertJsonPath('error_code', 'DOCTOR_NOT_FOUND');
 

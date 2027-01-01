@@ -34,3 +34,7 @@
 .records-modal > .records-card { width:min(100%, 31rem); }
 .records-search { margin-block-end:var(--space-md); }
 .records-search button { justify-self:start; width:auto; }
+.catalog-tabs { display:flex; gap:1rem; flex-wrap:wrap; border-bottom:1px solid var(--border); margin-bottom:1rem; }
+.catalog-tabs a, .records-table a { color:var(--primary-action); text-decoration:none; padding-bottom:.6rem; }
+.catalog-tabs [aria-current] { border-bottom:3px solid currentColor; font-weight:700; }
+.records-card .catalog-search { grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); margin-bottom:1rem; }

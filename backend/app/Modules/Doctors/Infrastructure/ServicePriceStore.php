@@ -3,6 +3,7 @@
 namespace App\Modules\Doctors\Infrastructure;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 final class ServicePriceStore
@@ -38,9 +39,41 @@ final class ServicePriceStore
             ->lockForUpdate()->first(['ds.id']) !== null;
     }
 
-    public function overlaps(string $service, string $from, ?string $to): bool
+    public function defaultsEnabled(): bool
     {
-        return DB::table('service_prices')->where('doctor_service_id', $service)
+        return Schema::hasTable('service_default_prices');
+    }
+
+    public function defaults()
+    {
+        return DB::table('services')->where('is_active', true)->orderBy('name')->pluck('name', 'id');
+    }
+
+    public function history()
+    {
+        return DB::table('service_default_prices as p')->join('services as s', 's.id', '=', 'p.service_id')
+            ->orderByDesc('p.effective_from')->orderBy('p.id')->paginate(20, ['s.name', 'p.price', 'p.effective_from', 'p.effective_to'], 'defaults');
+    }
+
+    public function lockService(string $id): bool
+    {
+        return DB::table('services')->where('id', $id)->where('is_active', true)->lockForUpdate()->first() !== null;
+    }
+
+    private function periods(string $id, bool $general)
+    {
+        return $general ? DB::table('service_default_prices')->where('service_id', $id) : DB::table('service_prices')->where('doctor_service_id', $id);
+    }
+
+    /** الإغلاق صريح ولا يعدل قيمة الإصدار أو بدايته. */
+    public function closeOpen(string $id, bool $general, string $start): bool
+    {
+        return $this->periods($id, $general)->whereNull('effective_to')->where('effective_from', '<', $start)->update(['effective_to' => $start]) === 1;
+    }
+
+    public function overlaps(string $service, string $from, ?string $to, bool $general = false): bool
+    {
+        return $this->periods($service, $general)
             ->where(fn ($q) => $q->whereNull('effective_to')->orWhere('effective_to', '>', $from))
             ->when($to !== null, fn ($q) => $q->where('effective_from', '<', $to))->exists();
     }
@@ -48,8 +81,10 @@ final class ServicePriceStore
     public function add(string $service, array $data): string
     {
         $id = (string) Str::uuid();
-        DB::table('service_prices')->insert([
-            'id' => $id, 'doctor_service_id' => $service, 'price' => $data['price'],
+        $general = isset($data['service_id']);
+        $table = $general ? DB::table('service_default_prices') : DB::table('service_prices');
+        $table->insert([
+            'id' => $id, ($general ? 'service_id' : 'doctor_service_id') => $service, 'price' => $data['price'],
             'effective_from' => $data['effective_from'], 'effective_to' => $data['effective_to'] ?? null,
         ]);
 

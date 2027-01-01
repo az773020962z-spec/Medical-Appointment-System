@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CenterCatalogController;
 use App\Http\Controllers\CentralDataController;
+use App\Http\Controllers\DoctorCatalogController;
 use App\Http\Controllers\FoundationController;
 use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\ReceptionPatientsController;
@@ -54,3 +55,9 @@ Route::post('/staff/service-prices', [ServicePriceController::class, 'store'])->
 
 Route::get('/staff/patients', [ReceptionPatientsController::class, 'index'])->name('staff.patients');
 Route::post('/staff/patients', [ReceptionPatientsController::class, 'store'])->name('staff.patients.store');
+
+Route::controller(DoctorCatalogController::class)
+     ->prefix('staff/catalog/{tab}')->where(['tab' => 'doctors|specialties|services'])->group(function () {
+         Route::get('/', 'index')->name('staff.doctor-catalog');
+         Route::post('/', 'save')->name('staff.doctor-catalog.save');
+     });
